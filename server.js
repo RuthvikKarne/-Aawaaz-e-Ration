@@ -9,6 +9,11 @@ const DB_PATH = path.join(__dirname, 'data', 'mockDb.json');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Serve landing page at root
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'landing.html'));
+});
+
 // Initial fallback seed in case mockDb.json is missing or unreadable
 const DEFAULT_SEED = {
   beneficiaries: {
