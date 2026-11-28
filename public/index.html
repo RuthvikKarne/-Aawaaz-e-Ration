@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aawaaz-e-Ration | Voice-First PDS Assistant & Dealer Ledger</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23020617'%3E%E0%A4%86%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-400 selection:text-slate-950">
+  <!-- Top Header & Status Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20 text-slate-950 font-black text-xl">
+          आ
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+            Aawaaz-e-Ration
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+              PDS Voice Engine
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">Voice-First Ration Assistant &amp; Hands-Free Dealer Ledger</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Engine Mode Badge -->
+        <div id="engine-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="engine-badge-text">Zero-Key Local Fallback Engine</span>
+        </div>
+
+        <!-- Language Selector -->
+        <select id="language-select" aria-label="Select Speech Language" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs font-semibold rounded-lg px-3 py-2 cursor-pointer hover:border-amber-400 transition">
+          <option value="hi-IN">🇮🇳 Hindi / Hinglish (hi-IN)</option>
+          <option value="te-IN">🇮🇳 Telugu (te-IN)</option>
+          <option value="en-IN">🇮🇳 English India (en-IN)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Mode Switcher (Beneficiary vs Dealer) -->
+    <section aria-label="Workflow Mode Switcher" class="bg-slate-900 border border-slate-800 rounded-2xl p-2 grid grid-cols-2 gap-2 shadow-xl">
+      <button id="mode-beneficiary-btn" type="button" class="py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition bg-amber-400 text-slate-950 shadow-lg">
+        <span class="text-xl" aria-hidden="true">🪪</span>
+        <span>Beneficiary Mode (लाभार्थी)</span>
+      </button>
+      <button id="mode-dealer-btn" type="button" class="py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white">
+        <span class="text-xl" aria-hidden="true">📒</span>
+        <span>Dealer Ledger (डीलर मोड)</span>
+      </button>
+    </section>
+
+    <!-- Voice Command Center -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex flex-col md:flex-row items-center gap-6">
+        <!-- Giant Mic Button -->
+        <div class="flex flex-col items-center gap-3 shrink-0">
+          <button id="mic-btn" type="button" aria-label="Tap to Speak" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-2xl shadow-orange-500/30 hover:scale-105 active:scale-95 transition cursor-pointer">
+            <svg id="mic-icon" class="w-11 h-11 relative z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" stroke-linecap="round" />
+              <line x1="8" y1="23" x2="16" y2="23" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span id="mic-status-label" class="text-xs font-bold uppercase tracking-wider text-amber-300">
+            Tap Mic to Speak
+          </span>
+        </div>
+
+        <!-- Waveform + Live Transcript + Confidence -->
+        <div class="flex-1 w-full space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Voice Waveform &amp; Transcript</span>
+            <span id="confidence-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              Confidence: Ready
+            </span>
+          </div>
+
+          <!-- 16-bar Visual Audio Waveform -->
+          <div id="waveform-container" class="h-14 bg-slate-950/80 border border-slate-800 rounded-xl px-4 flex items-center justify-center gap-1.5 overflow-hidden">
+            <!-- Bars generated by app.js -->
+          </div>
+
+          <!-- Transcript Box & Manual Input -->
+          <form id="manual-voice-form" class="flex gap-2">
+            <input
+              id="transcript-input"
+              type="text"
+              placeholder="Speak or type voice command (e.g. 'Mera ration card 4821 hai...')"
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amber-400"
+            />
+            <button type="submit" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition shrink-0 cursor-pointer">
+              Send
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick Demo Scenario Chips (For Zero-Mic / Hackathon Testing) -->
+      <div class="pt-3 border-t border-slate-800/80">
+        <p class="text-xs font-semibold text-slate-400 mb-2">Quick Voice Simulation Presets (1-Click Demo):</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-demo="beneficiary" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-200 transition cursor-pointer">
+            🪪 Beneficiary: "Mera ration card 4821 hai, kya Sita shop pe gehun stock mein hai?"
+          </button>
+          <button type="button" data-demo="dealer" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-300 transition cursor-pointer">
+            📒 Dealer: "Card 4821 ko 15 kilo chawal de diya, fingerprint complete"
+          </button>
+          <button type="button" data-demo="confirm" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-sky-300 transition cursor-pointer">
+            🔁 Confirmation Loop: "Card 1024 ko 10 kilo gehun de diya"
+          </button>
+          <button type="button" data-demo="noise" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-rose-500/40 text-xs font-medium text-rose-300 transition cursor-pointer">
+            🔊 Noise Recovery (&lt;65%): "Shor... card... chawal..."
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TTS Assistant Response & Safeguard Alerts -->
+    <section id="assistant-banner" class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xl shrink-0" aria-hidden="true">
+            🗣️
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Assistant Voice Response (TTS)</p>
+            <p id="tts-output" class="text-base sm:text-lg font-semibold text-white mt-0.5">
+              Namaste! Aawaaz-e-Ration taiyaar hai. Kripya apna ration card number ya sawal bolein.
+            </p>
+          </div>
+        </div>
+        <button id="replay-tts-btn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 shrink-0 cursor-pointer">
+          🔊 Replay
+        </button>
+      </div>
+
+      <!-- Numeric Confirmation Loop Fallback UI (Extra-Large HAAN / NA Touch Buttons) -->
+      <div id="confirmation-panel" class="hidden bg-slate-950 border-2 border-amber-400/60 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <p id="confirmation-prompt-text" class="text-base font-bold text-amber-300">
+            Aapne 15 kilo chawal kaha. Sahi hai? Haan ya Na bolein.
+          </p>
+          <span class="text-xs font-semibold text-slate-400">Touch or say "Haan" / "Na"</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="confirm-yes-btn" type="button" class="py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-xl tracking-wide shadow-lg shadow-emerald-600/30 transition cursor-pointer">
+            ✅ HAAN (YES)
+          </button>
+          <button id="confirm-no-btn" type="button" class="py-4 px-6 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-98 text-white font-black text-xl tracking-wide shadow-lg shadow-rose-600/30 transition cursor-pointer">
+            ❌ NA (NO)
+          </button>
+        </div>
+      </div>
+
+      <!-- Noise Recovery Fallback UI -->
+      <div id="noise-recovery-panel" class="hidden bg-rose-950/50 border-2 border-rose-500/60 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <p class="text-sm font-bold text-rose-200">
+            ⚠️ High Ambient Noise Detected (Confidence &lt; 65%). Please speak clearly or tap a Ration Card below:
+          </p>
+          <button id="retry-mic-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
+            🎙️ Retry Voice
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-card="4821" class="quick-card-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 font-bold text-sm border border-slate-700 transition cursor-pointer">
+            Card #4821 (Ramesh Kumar)
+          </button>
+          <button type="button" data-card="1024" class="quick-card-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 font-bold text-sm border border-slate-700 transition cursor-pointer">
+            Card #1024 (Sita Devi)
+          </button>
+          <button type="button" data-card="7392" class="quick-card-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 font-bold text-sm border border-slate-700 transition cursor-pointer">
+            Card #7392 (Lakshmi Narayana)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW A: BENEFICIARY VIEW -->
+    <section id="beneficiary-view" class="space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span>🪪</span> Ration Quota &amp; Shop Availability
+        </h2>
+        <span id="beneficiary-card-pill" class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-bold text-sm">
+          Card #4821 • Ramesh Kumar
+        </span>
+      </div>
+
+      <!-- High-Contrast Low-Literacy Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Rice Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+          <div class="w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+            🍚
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Rice (चावल)</p>
+            <p id="card-rice-val" class="text-3xl font-black text-white mt-0.5">15 kg</p>
+            <p class="text-xs text-emerald-400 font-semibold">Remaining Quota</p>
+          </div>
+        </div>
+
+        <!-- Wheat Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+          <div class="w-14 h-14 rounded-2xl bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+            🌾
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Wheat (गेहूं)</p>
+            <p id="card-wheat-val" class="text-3xl font-black text-white mt-0.5">10 kg</p>
+            <p class="text-xs text-emerald-400 font-semibold">Remaining Quota</p>
+          </div>
+        </div>
+
+        <!-- Sugar Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+          <div class="w-14 h-14 rounded-2xl bg-sky-400/15 border border-sky-400/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+            🍬
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Sugar (चीनी)</p>
+            <p id="card-sugar-val" class="text-3xl font-black text-white mt-0.5">2 kg</p>
+            <p class="text-xs text-emerald-400 font-semibold">Remaining Quota</p>
+          </div>
+        </div>
+
+        <!-- Shop Status Card -->
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+            🏪
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Fair Price Shop</p>
+            <p id="card-shop-val" class="text-lg font-extrabold text-emerald-300 mt-0.5">Sita Shop</p>
+            <p id="card-shop-meta" class="text-xs text-slate-300 font-semibold">Open • Queue: 4</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW B: DEALER HANDS-FREE LEDGER VIEW -->
+    <section id="dealer-view" class="hidden space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>📒</span> Live Merchant Transaction Ledger
+          </h2>
+          <p class="text-xs text-slate-400">Speak ration distribution commands hands-free. New entries flash green with audio chime.</p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 cursor-pointer">
+            <input id="require-confirm-toggle" type="checkbox" class="accent-amber-400 w-4 h-4" />
+            <span>Require Haan/Na Confirmation</span>
+          </label>
+          <button id="reset-demo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+            🔄 Reset Demo Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950/80 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4">TX ID</th>
+                <th class="py-3.5 px-4">Card ID</th>
+                <th class="py-3.5 px-4">Beneficiary</th>
+                <th class="py-3.5 px-4">Item &amp; Qty</th>
+                <th class="py-3.5 px-4">Verification</th>
+                <th class="py-3.5 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-slate-800/80 text-sm">
+              <!-- Populated dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

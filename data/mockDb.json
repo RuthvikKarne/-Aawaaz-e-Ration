@@ -1,0 +1,74 @@
+{
+  "beneficiaries": {
+    "1024": {
+      "card_id": "1024",
+      "full_card_number": "2841 7740 1024",
+      "name": "Sita Devi",
+      "category": "AAY (Antyodaya)",
+      "family_members": 6,
+      "rice_kg": 20,
+      "wheat_kg": 5,
+      "sugar_kg": 3,
+      "shop": "Sita Shop"
+    },
+    "4821": {
+      "card_id": "4821",
+      "full_card_number": "2841 9032 4821",
+      "name": "Ramesh Kumar",
+      "category": "PHH (Priority Household)",
+      "family_members": 5,
+      "rice_kg": 15,
+      "wheat_kg": 10,
+      "sugar_kg": 2,
+      "shop": "Sita Shop"
+    },
+    "7392": {
+      "card_id": "7392",
+      "full_card_number": "2841 5519 7392",
+      "name": "Lakshmi Narayana",
+      "category": "PHH (Priority Household)",
+      "family_members": 4,
+      "rice_kg": 12,
+      "wheat_kg": 8,
+      "sugar_kg": 1,
+      "shop": "Ram Ration Kendra"
+    }
+  },
+  "shops": {
+    "Sita Shop": {
+      "id": "FPS-104",
+      "status": "Open",
+      "queue_count": 4,
+      "stock": {
+        "rice_kg": 420,
+        "wheat_kg": 285,
+        "sugar_kg": 60
+      },
+      "dealer_name": "Sita Ram Verma"
+    },
+    "Ram Ration Kendra": {
+      "id": "FPS-209",
+      "status": "Open",
+      "queue_count": 2,
+      "stock": {
+        "rice_kg": 310,
+        "wheat_kg": 190,
+        "sugar_kg": 45
+      },
+      "dealer_name": "Ram Prasad"
+    }
+  },
+  "transactions": [
+    {
+      "id": "TX-1001",
+      "timestamp": "2026-11-28T11:03:45.956Z",
+      "card_id": "1024",
+      "beneficiary_name": "Sita Devi",
+      "item": "Wheat",
+      "quantity": 5,
+      "unit": "kg",
+      "auth_method": "Biometric Fingerprint",
+      "status": "Logged"
+    }
+  ]
+}

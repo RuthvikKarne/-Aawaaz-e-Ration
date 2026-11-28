@@ -1,0 +1,22 @@
+{
+  "name": "aawaaz-e-ration",
+  "version": "1.0.0",
+  "description": "Aawaaz-e-Ration: Voice-first PDS Ration Assistant & Dealer Ledger Engine for India (Scaler x Wispr Flow Hackathon Round 2)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "voice-ai",
+    "pds",
+    "ration",
+    "wispr-flow",
+    "web-speech-api",
+    "india"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
