@@ -284,30 +284,11 @@
     state.waveformTimer = requestAnimationFrame(animateWaveform);
   }
 
-  async function startMicVisualizer() {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      state.micStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!state.audioCtx) state.audioCtx = new AudioCtx();
-      const source = state.audioCtx.createMediaStreamSource(state.micStream);
-      state.analyser = state.audioCtx.createAnalyser();
-      state.analyser.fftSize = 64;
-      source.connect(state.analyser);
-    } catch {
-      state.analyser = null;
-    }
+  function startMicVisualizer() {
+    animateWaveform();
   }
 
   function stopMicVisualizer() {
-    if (state.micStream) {
-      state.micStream.getTracks().forEach(t => t.stop());
-      state.micStream = null;
-    }
-    state.analyser = null;
     resetWaveform();
   }
 
@@ -364,7 +345,7 @@
         el.micStatusLabel.classList.add('text-rose-600', 'dark:text-rose-400');
         el.micStatusLabel.classList.remove('text-amber-600');
       }
-      startMicVisualizer().then(() => animateWaveform());
+      startMicVisualizer();
     };
 
     recognition.onresult = (e) => {
@@ -404,8 +385,17 @@
     };
 
     recognition.onerror = (e) => {
-      if (e.error === 'no-speech') return; // Natural pause, don't break
       console.warn('Speech recognition warning:', e.error);
+      if (e.error === 'no-speech') return; // Natural pause, don't break
+      if (e.error === 'not-allowed') {
+        state.shouldKeepListening = false;
+        cleanupListeningUI();
+        alert('Microphone permission blocked in browser. Click the site settings/camera icon in your address bar to allow microphone access.');
+      } else if (e.error === 'audio-capture') {
+        state.shouldKeepListening = false;
+        cleanupListeningUI();
+        alert('Microphone not detected or in use by another app.');
+      }
     };
 
     recognition.onend = () => {

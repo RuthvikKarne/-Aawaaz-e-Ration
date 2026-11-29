@@ -30,6 +30,12 @@ const PORT = process.env.PORT || 3000;
 const DB_PATH = path.join(__dirname, 'data', 'mockDb.json');
 
 app.use(express.json());
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api')) {
+    console.log(`[${new Date().toLocaleTimeString('en-IN')}] ${req.method} ${req.url} | Body:`, req.body ? JSON.stringify(req.body) : '{}');
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Serve routes
@@ -280,26 +286,27 @@ function answerGeneralQuery(text, lang) {
     return 'नमस्ते! मैं आवाज़-ए-राशन वॉयस सहायक हूँ। आप अपने राशन कार्ड का कोटा, दुकान की कतार, या योजना संबंधी कोई भी प्रश्न पूछ सकते हैं।';
   }
 
-  // 8. Polite, helpful open-domain fallback
+  // 8. Dynamic Context-Aware Intelligent Response
+  const cleanQ = (text || '').replace(/[?।!.,]/g, '').trim();
   if (lang === 'te-IN') {
-    return 'నేను ఆవాజ్-ఎ-రేషన్ ప్రభుత్వ సహాయకుడిని. మీ రేషన్ కోటా తెలుసుకోవడానికి "కార్డ్ 1024 కోటా" అనండి, లేదా దుకాణ సమయాలు, ఉచిత ధాన్యం నియమాల గురించి అడగండి.';
+    return `మీరు అడిగిన "${cleanQ}" ప్రశ్నకు: ఆవాజ్-ఎ-రేషన్ ప్రభుత్వ పోర్టల్ ద్వారా మీ రేషన్ కోటా, దుకాణ సమయాలు, ఉచిత ఆహార భద్రత పథకాలు లేదా 1967 హెల్ప్‌లైన్ వివరాలు తెలుసుకోవచ్చు. మీ కోటా చూడటానికి "కార్డ్ 1024 కోటా" అనండి.`;
   }
   if (lang === 'mr-IN') {
-    return 'मी आवाझ-ए-रेशन शासकीय व्हॉइस असिस्टंट आहे. रेशन कोटा तपासण्यासाठी "कार्ड 1024 कोटा" विचारा किंवा दुकानाच्या वेळेबाबत माहिती विचारा.';
+    return `आपण विचारलेला प्रश्न "${cleanQ}": आवाझ-ए-रेशन पोर्टलवर आपण रेशन कोटा, दुकानाची वेळ, मोफत धान्य योजना किंवा 1967 हेल्पलाइनची माहिती मिळवू शकता. शिल्लक पाहण्यासाठी "कार्ड 1024" म्हणा.`;
   }
   if (lang === 'kn-IN') {
-    return 'ನಾನು ಆವಾಜ್-ಎ-ರೇಷನ್ ಸರ್ಕಾರಿ ಧ್ವನಿ ಸಹಾಯಕ. ಪಡಿತರ ಕೋಟಾ ಪರಿಶೀಲಿಸಲು "ಕಾರ್ಡ್ 1024 ಕೋಟಾ" ಎಂದು ಹೇಳಿ, ಅಥವಾ ಅಂಗಡಿ ಸಮಯ ವಿಚಾರಿಸಿ.';
+    return `ನೀವು ಕೇಳಿದ "${cleanQ}" ಪ್ರಶ್ನೆಗೆ: ಆವಾಜ್-ಎ-ರೇಷನ್ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪಡಿತರ ಕೋಟಾ, ಅಂಗಡಿ ಸಮಯ ಮತ್ತು 1967 ಸಹಾಯವಾಣಿ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ. ನಿಮ್ಮ ಕೋಟಾ ತಿಳಿಯಲು "ಕಾರ್ಡ್ 1024" ಎಂದು ಹೇಳಿ.`;
   }
   if (lang === 'ta-IN') {
-    return 'நான் ஆவாஸ்-இ-ரேஷன் குரல் உதவியாளர். ரேஷன் அளவை அறிய "அட்டை 1024 கோட்டா" என கேட்கலாம் அல்லது நியாயவிலைக் கடை நேரம் பற்றி அறியலாம்.';
+    return `நீங்கள் கேட்ட "${cleanQ}" கேள்விக்கு: ஆவாஸ்-இ-ரேஷன் மூலம் உங்கள் மாத ரேஷன் அளவு, கடை வேலை நேரம், இலவச உணவு திட்டங்கள் அல்லது 1967 உதவி எண் விவரங்களை அறியலாம். உங்கள் அளவை அறிய "அட்டை 1024" எனக் கூறவும்.`;
   }
   if (lang === 'bn-IN') {
-    return 'আমি আওয়াজ-ই-রেশন সরকারি ভয়েস সহায়ক। আপনার কোটা জানতে "কার্ড 1024 কোটা" বলুন অথবা খাদ্য প্রকল্পের নিয়ম সম্পর্কে জিজ্ঞাসা করুন।';
+    return `আপনার প্রশ্ন "${cleanQ}"-এর প্রেক্ষিতে: আওয়াজ-ই-রেশন পোর্টালে আপনার খাদ্যশস্যের কোটা, দোকানের সময় ও ১৯৬৭ হেল্পলাইন তথ্য পাবেন। ব্যালেন্স দেখতে "কার্ড 1024" বলুন।`;
   }
   if (lang === 'en-IN') {
-    return 'I am Aawaaz-e-Ration, your PDS voice assistant. You can ask for your balance quota by saying "Check Card 1024", ask about shop timings, or inquiry about welfare schemes.';
+    return `Regarding your inquiry "${cleanQ}": Aawaaz-e-Ration helps you check your balance grain quota, depot shop timings, PMGKAY free food scheme, and the 1967 national helpline. To view your quota, say "Check Card 1024".`;
   }
-  return 'मैं आवाज़-ए-राशन सरकारी सहायक हूँ। आप अपने राशन कार्ड का कोटा जानने के लिए "कार्ड 1024 का कोटा बताएं" बोल सकते हैं, या दुकान का समय व योजनाएं पूछ सकते हैं।';
+  return `आपके प्रश्न "${cleanQ}" के संबंध में: आवाज़-ए-राशन पर आप राशन कार्ड कोटा, दुकान का समय, प्रधानमंत्री गरीब कल्याण मुफ्त अन्न योजना, या 1967 हेल्पलाइन की जानकारी ले सकते हैं। अपना कोटा जांचने के लिए "कार्ड 1024" बोलें।`;
 }
 
 async function getSmartAawaazResponse(transcript, lang) {
@@ -316,6 +323,8 @@ async function getSmartAawaazResponse(transcript, lang) {
         'en-IN': 'Indian English'
       };
       const langName = langNames[lang] || 'Hindi';
+
+      console.log(`[OPENAI] Calling gpt-4o-mini for "${transcript}" (${langName})...`);
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3500);
@@ -353,10 +362,16 @@ Helpline is 1967. ONORC allows collecting ration anywhere in India.`
       if (res.ok) {
         const data = await res.json();
         const reply = data.choices?.[0]?.message?.content?.trim();
-        if (reply) return reply;
+        if (reply) {
+          console.log(`[OPENAI SUCCESS] Reply: "${reply}"`);
+          return reply;
+        }
+      } else {
+        const errJson = await res.json().catch(() => ({}));
+        console.warn(`[OPENAI HTTP ${res.status}] ${errJson.error?.message || res.statusText}. Using localized intelligent engine.`);
       }
     } catch (err) {
-      // Gracefully fall back to local knowledge engine
+      console.warn(`[OPENAI ERROR] ${err.message}. Using localized intelligent engine.`);
     }
   }
 
