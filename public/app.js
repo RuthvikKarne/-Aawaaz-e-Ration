@@ -28,7 +28,8 @@
     chatMessages: [],
     notificationsEnabled: false,
     queueCheckInterval: null,
-    pendingTxToken: null
+    pendingTxToken: null,
+    accumulatedTranscript: ''
   };
 
   // DOM Elements
@@ -327,6 +328,7 @@
 
     const query = (state.speechBuffer || (el.transcriptInput ? el.transcriptInput.value : '')).trim();
     state.speechBuffer = '';
+    state.accumulatedTranscript = '';
 
     if (query) {
       if (el.transcriptInput) el.transcriptInput.value = query;
@@ -344,7 +346,7 @@
         el.micBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
       }
       if (el.micStatusLabel) {
-        el.micStatusLabel.textContent = '⏹️ ' + t('listening');
+        el.micStatusLabel.textContent = '⏹️ ' + t('listening') + ' (Tap mic when done)';
         el.micStatusLabel.classList.add('text-rose-600', 'dark:text-rose-400');
         el.micStatusLabel.classList.remove('text-amber-600');
       }
@@ -367,7 +369,8 @@
       }
 
       state.speechConfidence = bestConf;
-      const combined = [finalStr.trim(), interimStr.trim()].filter(Boolean).join(' ').trim();
+      const currentBatch = [finalStr.trim(), interimStr.trim()].filter(Boolean).join(' ').trim();
+      const combined = [state.accumulatedTranscript, currentBatch].filter(Boolean).join(' ').trim();
       state.speechBuffer = combined;
 
       // Update input field immediately so user sees their words live
@@ -379,20 +382,21 @@
         el.micStatusLabel.textContent = '⏹️ ' + (combined || t('listening'));
       }
 
-      // Auto-send debounce: when user finishes speaking (2.2s silence), auto-send
+      // Generous auto-send debounce: 5.0 seconds of complete silence
+      // Waits for the customer to finish their question without rushing
       clearTimeout(state.silenceTimer);
       if (combined.length > 1) {
         state.silenceTimer = setTimeout(() => {
           if (state.isListening && state.speechBuffer.trim()) {
             stopAndProcessVoice();
           }
-        }, 2200);
+        }, 5000);
       }
     };
 
     recognition.onerror = (e) => {
       console.warn('Speech recognition warning:', e.error);
-      if (e.error === 'no-speech') return; // Natural pause, don't break
+      if (e.error === 'no-speech') return; // Silence pause, do not abort
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         state.shouldKeepListening = false;
         cleanupListeningUI();
@@ -402,24 +406,18 @@
         state.shouldKeepListening = false;
         cleanupListeningUI();
         if (el.micStatusLabel) el.micStatusLabel.textContent = t('micNotFound');
-      } else {
-        state.shouldKeepListening = false;
-        cleanupListeningUI();
       }
     };
 
     recognition.onend = () => {
-      // 1. If we have speech captured, dispatch it immediately!
-      const currentText = (state.speechBuffer || (el.transcriptInput ? el.transcriptInput.value : '')).trim();
-      if (currentText && !state.isProcessing) {
-        stopAndProcessVoice();
-        return;
-      }
-
-      // 2. If user is still supposed to be speaking and no text was caught yet, restart smoothly
+      // Keep listening until customer taps to finish or 5s silence occurs
       if (state.shouldKeepListening) {
+        if (state.speechBuffer && state.speechBuffer.trim()) {
+          state.accumulatedTranscript = state.speechBuffer.trim();
+        }
+
         setTimeout(() => {
-          if (state.shouldKeepListening && !state.isListening) {
+          if (state.shouldKeepListening) {
             try {
               const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
               if (SpeechRec) {
@@ -434,10 +432,10 @@
                 return;
               }
             } catch (err) {
-              console.warn('Recognition restart failed:', err);
+              console.warn('Recognition keep-alive restart error:', err);
             }
           }
-        }, 150);
+        }, 120);
         return;
       }
 
@@ -462,6 +460,7 @@
     clearTimeout(state.silenceTimer);
     state.silenceTimer = null;
     state.speechBuffer = '';
+    state.accumulatedTranscript = '';
     state.speechConfidence = 0.95;
     state.shouldKeepListening = true;
     if (el.transcriptInput) el.transcriptInput.value = '';
