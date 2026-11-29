@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Aawaaz-e-Ration — Pitch Deck</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 16mm 14mm;
+      @bottom-right {
+        content: counter(page);
+        font-size: 9pt;
+        color: #64748b;
+      }
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 10pt;
+    }
+    .page {
+      page-break-after: always;
+      position: relative;
+      height: 100%;
+      min-height: 260mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .page:last-child {
+      page-break-after: avoid;
+    }
+    .tricolor-bar {
+      height: 5px;
+      background: linear-gradient(90deg, #ff9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%);
+      border-radius: 3px;
+      margin-bottom: 16px;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .portal-tag {
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d97706;
+    }
+    .deck-title {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .deck-subtitle {
+      font-size: 10pt;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .card-accent {
+      border-left: 4px solid #d97706;
+      background: #fffbeb;
+    }
+    .card-emerald {
+      border-left: 4px solid #059669;
+      background: #ecfdf5;
+    }
+    .card-blue {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+    }
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    p, li {
+      font-size: 9.5pt;
+      color: #334155;
+    }
+    ul {
+      margin-left: 18px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    .stat-badge {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 16pt;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 8pt;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.05em;
+    }
+    .table-container {
+      margin-top: 10px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+    }
+    .table-container th, .table-container td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .table-container th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .table-container tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-emerald { background: #d1fae5; color: #065f46; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .footer-note {
+      font-size: 8pt;
+      color: #94a3b8;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 8px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .highlight {
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .cover-hero {
+      text-align: center;
+      padding: 30px 10px 20px 10px;
+    }
+    .cover-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 8.5pt;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       SLIDE 1: COVER & EXECUTIVE SUMMARY
+       ═══════════════════════════════════════════════════ -->
+  <div class="page">
+    <div>
+      <div class="tricolor-bar"></div>
+      <div class="cover-hero">
+        <span class="cover-badge">SCALER × WISPRFLOW HACKATHON 2024 · ROUND 2 SUBMISSION</span>
+        <h1 style="font-size: 26pt; font-weight: 900; color: #0f172a; letter-spacing: -0.03em; margin-bottom: 6px;">
+          आवाज़-ए-राशन (Aawaaz-e-Ration)
+        </h1>
+        <p style="font-size: 13pt; font-weight: 600; color: #b45309; margin-bottom: 14px;">
+          Zero-Barrier Multilingual Voice-First Public Distribution System (PDS) & Hands-Free Dealer Micro-Ledger
+        </p>
+        <p style="max-width: 620px; margin: 0 auto; font-size: 10pt; color: #475569; line-height: 1.6;">
+          An edge-resilient voice operating system engineered to empower 80 crore citizens and 5.4 lakh Fair Price Shop dealers across India with real-time food grain quota queries, hands-free distribution logging, and depot depletion radar in 7 Indian languages.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-top: 24px;">
+        <div class="card" style="text-align: center;">
+          <div class="stat-badge">81.35 Cr</div>
+          <div class="stat-label">Beneficiaries Covered</div>
+          <p style="font-size: 8.5pt; color: #64748b; margin-top: 4px;">Target NFSA/PMGKAY population across 28 states & 8 UTs</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div class="stat-badge">5,43,000+</div>
+          <div class="stat-label">Fair Price Shops</div>
+          <p style="font-size: 8.5pt; color: #64748b; margin-top: 4px;">Authorized ration depots handling 60M MT grain annually</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div class="stat-badge">7 Languages</div>
+          <div class="stat-label">Native Voice Coverage</div>
+          <p style="font-size: 8.5pt; color: #64748b; margin-top: 4px;">Hindi, Telugu, Marathi, Kannada, Tamil, Bengali, English</p>
+        </div>
+      </div>
+
+      <div class="card card-accent" style="margin-top: 20px;">
+        <h3 style="color: #92400e;">Executive Summary</h3>
+        <p style="margin-top: 4px; font-size: 9.5pt; line-height: 1.6;">
+          India's subsidized grain distribution via the National Food Security Act (NFSA) represents the largest public welfare logistics network on earth. However, <span class="highlight">illiteracy, language fragmentation, physical depot crowding, and touchscreen e-PoS frictions</span> prevent citizens and shop dealers from having clear transparency. 
+          <strong>Aawaaz-e-Ration solves this by eliminating text, screens, and friction.</strong> Citizens speak their queries in their native dialect and hear verified balances instantly; dealers speak their distributions hands-free while weighing heavy grain sacks. Crucially, the system operates <span class="highlight">100% out-of-the-box zero-key</span> on local hardware, insulating governance from third-party API costs or cloud outages.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>Project: Aawaaz-e-Ration | Pitch Deck (PDF)</span>
+      <span>Author: Ruthvik Karne | Round 2 Submission</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SLIDE 2: PROBLEM AND SOLUTION
+       ═══════════════════════════════════════════════════ -->
+  <div class="page">
+    <div>
+      <div class="tricolor-bar"></div>
+      <div class="header-bar">
+        <div>
+          <div class="portal-tag">Section 1 · Need & Core Innovation</div>
+          <div class="deck-title">Problem & Solution</div>
+        </div>
+        <span class="badge-pill badge-amber">Challenge & Breakthrough</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- The Problem -->
+        <div class="card" style="border-top: 3px solid #ef4444;">
+          <h2 style="color: #b91c1c;">⚠️ The Problem: Who Has It</h2>
+          <p style="font-weight: 600; margin-bottom: 6px;">
+            Three primary stakeholders face critical structural barriers:
+          </p>
+          <ul>
+            <li>
+              <span class="highlight">800M+ Subsidized Beneficiaries:</span> High functional illiteracy and dialect diversity prevent citizens from reading complex state e-PDS portals or SMS notifications. Families walk multiple kilometers to Fair Price Shops only to find shops shut, stock out, or dealer disputes regarding their balance.
+            </li>
+            <li>
+              <span class="highlight">5.4 Lakh Fair Price Shop (FPS) Dealers:</span> Dealers operate physically demanding stores, lifting 50 kg grain sacks with dusty, grain-covered hands while manually tapping unresponsive touchscreen e-PoS terminals during peak queue congestion.
+            </li>
+            <li>
+              <span class="highlight">State Food Departments:</span> Opaque depot stockouts, grain diversion, ghost distribution records, and slow grievance redressal (1967 helpline backlogs).
+            </li>
+            <li>
+              <span class="highlight">45M+ Migrant Laborers (ONORC):</span> Under One Nation One Ration Card, migrants living in other states cannot read or communicate in the local state language to claim their rightful portable quota.
+            </li>
+          </ul>
+        </div>
+
+        <!-- The Solution -->
+        <div class="card" style="border-top: 3px solid #059669;">
+          <h2 style="color: #047857;">✅ The Solution: How We Solve It</h2>
+          <p style="font-weight: 600; margin-bottom: 6px;">
+            A unified, voice-first digital operating system:
+          </p>
+          <ul>
+            <li>
+              <span class="highlight">Universal Regional Voice Assistant:</span> Citizens speak naturally in their mother tongue (e.g. <em>"Card 1024 ka chawal kitna hai?"</em> or <em>"దుకాణం వేళలు ఏమిటి?"</em>). The engine streams live text, verifies quota against the micro-ledger, and speaks back in regional natural voice.
+            </li>
+            <li>
+              <span class="highlight">Hands-Free Dealer Micro-Ledger:</span> Dealers speak distribution logs (<em>"Card 1024 ko 5 kilo chawal de diya biometric sahi hai"</em>). The parser identifies the card, item, and quantity, commits the transaction, triggers an audible double chime, and prints/generates a digital QR receipt.
+            </li>
+            <li>
+              <span class="highlight">Strict Anti-Fraud & Confirmation Guards:</span> Rejects blind deductions; prompts for missing card IDs (<code>NEED_CARD_NUMBER</code>); requires voice or button confirmation for dealer transactions.
+            </li>
+            <li>
+              <span class="highlight">Real-Time Depletion Velocity Radar:</span> Depletion canvas charts and stockout runout forecasts eliminate surprise stockouts.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Comparison Matrix -->
+      <div style="margin-top: 16px;">
+        <h3>How Aawaaz-e-Ration Compares with Traditional Systems</h3>
+        <table class="table-container">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Legacy State ePDS Portals</th>
+              <th>Physical e-PoS Terminals</th>
+              <th>Aawaaz-e-Ration (Our Solution)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Interface</strong></td>
+              <td>Dense English/State script web tables</td>
+              <td>Clunky touchscreen & stylus</td>
+              <td><strong>Natural Regional Voice & Spoken Audio</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Language Barriers</strong></td>
+              <td>Single state language only</td>
+              <td>Limited numeric menus</td>
+              <td><strong>7 Indian Languages (hi, te, mr, kn, ta, bn, en)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Dealer Time per Citizen</strong></td>
+              <td>N/A (informational only)</td>
+              <td>60–90 seconds per transaction</td>
+              <td><strong>12–18 seconds (Hands-free voice commit)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Portability (ONORC)</strong></td>
+              <td>Requires state-specific login</td>
+              <td>Requires dealer manual search</td>
+              <td><strong>Seamless multi-lingual speech porting</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Resilience / Dependency</strong></td>
+              <td>Fails on cloud server downtime</td>
+              <td>Requires uninterrupted 3G/4G link</td>
+              <td><strong>Zero-Key Local Fallback + Offline Edge Ready</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>Project: Aawaaz-e-Ration | Pitch Deck (PDF)</span>
+      <span>Problem & Solution | Page 2 of 5</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SLIDE 3: WHO IT IS FOR & MARKET SIZE
+       ═══════════════════════════════════════════════════ -->
+  <div class="page">
+    <div>
+      <div class="tricolor-bar"></div>
+      <div class="header-bar">
+        <div>
+          <div class="portal-tag">Section 2 · Audience & Total Addressable Market</div>
+          <div class="deck-title">Who It Is For & Market Size</div>
+        </div>
+        <span class="badge-pill badge-blue">TAM · SAM · SOM</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-blue">
+          <div class="stat-badge" style="color: #1d4ed8;">813.5M</div>
+          <div class="stat-label">TAM (Total Addressable)</div>
+          <p style="margin-top: 6px; font-size: 8.5pt;">
+            All 81.35 crore citizens eligible under India's NFSA across 28 states and 8 union territories, plus 5.43 lakh Fair Price Shop dealers.
+          </p>
+        </div>
+        <div class="card card-accent">
+          <div class="stat-badge" style="color: #b45309;">540M</div>
+          <div class="stat-label">SAM (Serviceable Available)</div>
+          <p style="margin-top: 6px; font-size: 8.5pt;">
+            Active mobile phone users among NFSA cardholder households (~140 million families) currently lacking conversational voice welfare access.
+          </p>
+        </div>
+        <div class="card card-emerald">
+          <div class="stat-badge" style="color: #047857;">25M</div>
+          <div class="stat-label">SOM (Serviceable Obtainable - Y1)</div>
+          <p style="margin-top: 6px; font-size: 8.5pt;">
+            Beneficiaries across 4 pilot state departments (Telangana, Maharashtra, Andhra Pradesh, Uttar Pradesh) across 15,000 active FPS depots.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <h3>Detailed User Personas & Value Proposition</h3>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="card">
+            <h4>👤 1. Rural & Semi-Urban Beneficiary (e.g. Sita Devi, Age 48)</h4>
+            <p style="font-size: 9pt; color: #475569; margin-top: 2px;">
+              Illiterate, speaks Telugu/Hindi, has a ration card under Antyodaya Anna Yojana (AAY).
+            </p>
+            <ul style="margin-top: 6px; font-size: 8.5pt;">
+              <li><strong>Current Pain:</strong> Doesn't know exact monthly quota or depot open days. Afraid of being shortchanged.</li>
+              <li><strong>With Aawaaz-e-Ration:</strong> Speaks into her phone or the depot kiosk; hears: <em>"20 kg rice and 5 kg wheat verified. Sita Shop is open with 2 people in queue."</em> Complete dignity and transparency.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>🏪 2. Fair Price Shop Dealer (e.g. Ram Prasad, Age 52)</h4>
+            <p style="font-size: 9pt; color: #475569; margin-top: 2px;">
+              Manages a Fair Price Shop serving 800 ration card accounts. Single operator.
+            </p>
+            <ul style="margin-top: 6px; font-size: 8.5pt;">
+              <li><strong>Current Pain:</strong> Dusty hands from handling 50 kg gunny bags. Constantly entering 12-digit card numbers into sticky touchscreen e-PoS devices while managing long queues.</li>
+              <li><strong>With Aawaaz-e-Ration:</strong> Speaks: <em>"Card 1024, 5 kg rice, biometric complete"</em>. Hears confirmation chime, transaction logs instantly, and digital receipt prints automatically. Saves 45 seconds per citizen.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>🚆 3. Inter-State Migrant Laborer (e.g. Ramesh Kumar, Age 34)</h4>
+            <p style="font-size: 9pt; color: #475569; margin-top: 2px;">
+              Bihari construction worker in Hyderabad. Holds Bihar ration card, speaks Hindi, cannot read Telugu.
+            </p>
+            <ul style="margin-top: 6px; font-size: 8.5pt;">
+              <li><strong>Current Pain:</strong> Local dealers refuse him or he cannot communicate his One Nation One Ration Card rights in Telugu.</li>
+              <li><strong>With Aawaaz-e-Ration:</strong> Speaks in Hindi; portal bridges language gap and validates portable entitlement seamlessly.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>🏛️ 4. District Civil Supplies Officer (CSO)</h4>
+            <p style="font-size: 9pt; color: #475569; margin-top: 2px;">
+              Responsible for monitoring 450 Fair Price Shops across the district.
+            </p>
+            <ul style="margin-top: 6px; font-size: 8.5pt;">
+              <li><strong>Current Pain:</strong> Paper ledgers are audited 3 weeks after month-end. Stockout emergencies cause public protests.</li>
+              <li><strong>With Aawaaz-e-Ration:</strong> Real-time depletion analytics dashboard shows live depot velocity, automated restock alerts, and transaction audit trails.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>Project: Aawaaz-e-Ration | Pitch Deck (PDF)</span>
+      <span>User Base & Market Size | Page 3 of 5</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SLIDE 4: ARCHITECTURE, DEPENDENCIES & RESILIENCE
+       ═══════════════════════════════════════════════════ -->
+  <div class="page">
+    <div>
+      <div class="tricolor-bar"></div>
+      <div class="header-bar">
+        <div>
+          <div class="portal-tag">Section 3 · Technology Stack & Risk Mitigation</div>
+          <div class="deck-title">Architecture, Dependencies & Resilience</div>
+        </div>
+        <span class="badge-pill badge-emerald">Zero-Key Edge Architecture</span>
+      </div>
+
+      <p style="font-size: 9.5pt; color: #475569; margin-bottom: 12px;">
+        Unlike brittle AI wrappers that break when third-party cloud services change or charge fees, Aawaaz-e-Ration is built with an <span class="highlight">inverted dependency architecture</span>: high-fidelity local deterministic capabilities are primary, with optional cloud AI layers as enhancers.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color: #0369a1;">🛠️ Core Technology Stack & Dependencies</h3>
+          <ul style="font-size: 8.5pt;">
+            <li><strong>Frontend STT (Speech-to-Text):</strong> Native Web Speech API (<code>webkitSpeechRecognition</code>) running on device hardware. Zero cloud API token cost.</li>
+            <li><strong>Cloud STT (Optional Booster):</strong> Wispr Flow API / OpenAI Whisper integrated for heavy acoustic market noise recovery.</li>
+            <li><strong>Conversational AI (LLM):</strong> OpenAI <code>gpt-4o-mini</code> for open-domain citizen welfare queries and natural language parsing.</li>
+            <li><strong>Speech Synthesis (TTS):</strong> Native Web Speech Synthesis with acoustic pitch, dialect, and cadence tuning for 7 regional accents.</li>
+            <li><strong>Application Server:</strong> Lightweight Node.js microservice; zero heavyweight framework overhead.</li>
+            <li><strong>Data Layer:</strong> Persistent JSON micro-ledger with atomic file-locking, ready for SQLite / PostgreSQL migration.</li>
+            <li><strong>Deployment:</strong> Single-command Docker container (<code>docker-compose.yml</code> on port 3000:3000).</li>
+          </ul>
+        </div>
+
+        <div class="card card-emerald">
+          <h3 style="color: #047857;">🛡️ Failure Mode Analysis: "What If APIs Stop or Get Costly?"</h3>
+          <ul style="font-size: 8.5pt;">
+            <li>
+              <span class="highlight">Scenario 1: Cloud API Credits Exhaust or 429 Rate Limit Hits</span><br>
+              <strong>Impact:</strong> ZERO downtime. The server intercepts 429/500 errors and immediately routes the query to the built-in <strong>Zero-Key Local PDS Knowledge Engine</strong>. Beneficiaries still receive dynamic, polite answers in their chosen language.
+            </li>
+            <li>
+              <span class="highlight">Scenario 2: Third-Party APIs Become Prohibitively Expensive</span><br>
+              <strong>Impact:</strong> Operating cost remains ₹0.00. The application starts out-of-the-box with zero keys (<code>OPENAI_API_KEY=KEY_NOT_SET</code>) and executes 100% locally.
+            </li>
+            <li>
+              <span class="highlight">Scenario 3: Intermittent Rural 2G/3G Connectivity</span><br>
+              <strong>Impact:</strong> The portal operates as a Progressive Web App (PWA) with cached audio dictionaries, offline ledger storage, and local queuing.
+            </li>
+            <li>
+              <span class="highlight">Scenario 4: Microphone Background Noise in Crowded Markets</span><br>
+              <strong>Impact:</strong> Built-in confidence scoring flags low-confidence speech (&lt;65%) and triggers visual/spoken noise recovery prompts.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <h3>Technical Architecture Flowchart</h3>
+        <div class="card" style="font-family: monospace; font-size: 8pt; line-height: 1.4; background: #0f172a; color: #f8fafc; padding: 12px 16px;">
+[Citizen / Dealer Voice Input] ➔ [Language & Confidence Normalizer]
+       │
+       ├─► (Confidence &lt; 0.65) ➔ [Acoustic Noise Recovery Prompter]
+       │
+       ▼
+[Dual STT Engine: Web Speech API (Local ₹0) / WisprFlow Cloud]
+       │
+       ▼
+[Intent & Entity Classifier (/api/process-voice)]
+       ├─► Dealer Distribution ➔ Verify Card ➔ Biometric Check ➔ Commit Ledger ➔ Play Chime ➔ QR Slip
+       ├─► Quota Inquiry ➔ Beneficiary DB Lookup ➔ Live Stock Balance ➔ Regional TTS
+       └─► General Citizen QA ➔ [OpenAI gpt-4o-mini] ──(429/No Key Fail)──► [Local PDS Knowledge Engine]
+                                                                                      │
+                                                                                      ▼
+                                                                       [Regional Voice Audio (TTS)]
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>Project: Aawaaz-e-Ration | Pitch Deck (PDF)</span>
+      <span>Technology & Resilience | Page 4 of 5</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       SLIDE 5: LAUNCH PLAN & GO-TO-MARKET (GTM)
+       ═══════════════════════════════════════════════════ -->
+  <div class="page">
+    <div>
+      <div class="tricolor-bar"></div>
+      <div class="header-bar">
+        <div>
+          <div class="portal-tag">Section 4 · Roadmap & Go-To-Market</div>
+          <div class="deck-title">Launch Plan & Scaling Roadmap</div>
+        </div>
+        <span class="badge-pill badge-amber">3-Phase Execution Plan</span>
+      </div>
+
+      <p style="font-size: 9.5pt; color: #475569; margin-bottom: 12px;">
+        A phased, ground-up execution model leveraging existing government distribution touchpoints (Fair Price Shops, e-PoS devices, Common Service Centers) for zero-customer-acquisition-cost (CAC) distribution.
+      </p>
+
+      <div class="card card-accent" style="margin-bottom: 12px;">
+        <h3 style="color: #92400e;">🚀 Phase 1: District Pilot & Dealer Co-Design (Months 1–3)</h3>
+        <ul style="font-size: 8.5pt;">
+          <li><strong>Deployment Target:</strong> 500 Fair Price Shops across 2 high-density rural/semi-urban districts (e.g. Warangal, Telangana and Nashik, Maharashtra).</li>
+          <li><strong>Hardware Integration:</strong> Deploy Aawaaz-e-Ration web app directly on existing Android-based dealer e-PoS terminals and dealer smartphones via zero-install Progressive Web App (PWA).</li>
+          <li><strong>Metric Focus:</strong> Measure transaction latency reduction (target: reduce dealer transaction time from 75s to &lt;20s); measure citizen satisfaction and speech recognition accuracy in noisy real-world depot environments.</li>
+        </ul>
+      </div>
+
+      <div class="card card-blue" style="margin-bottom: 12px;">
+        <h3 style="color: #1e40af;">📞 Phase 2: Citizen Voice Bridge & Village CSC Hubs (Months 4–6)</h3>
+        <ul style="font-size: 8.5pt;">
+          <li><strong>Feature Phone IVR Line:</strong> Partner with state food departments to bridge Aawaaz-e-Ration onto the existing national toll-free helpline (1967). Beneficiaries with simple ₹1,000 feature phones can dial in, speak in their native dialect, and check depot balance without a smartphone.</li>
+          <li><strong>Grassroots Village Posters:</strong> Distribute QR code wall banners across Gram Panchayat offices and Common Service Centers (CSC / MeeSeva). Scanning opens the voice assistant instantly without app download.</li>
+          <li><strong>Dealer Viral Loop:</strong> Dealers actively encourage customers to check quotas before arriving, cutting depot line congestion by an estimated 35%.</li>
+        </ul>
+      </div>
+
+      <div class="card card-emerald" style="margin-bottom: 14px;">
+        <h3 style="color: #065f46;">🌐 Phase 3: State-Level Scale & NIC / NFSA Integration (Months 7–12)</h3>
+        <ul style="font-size: 8.5pt;">
+          <li><strong>Official State NIC Integration:</strong> Partner with National Informatics Centre (NIC) and State Civil Supplies Corporations to connect read-only e-PDS APIs for real-time live database synchronization.</li>
+          <li><strong>Scale Target:</strong> 50,000 Fair Price Shops across 4 states, serving 25 Million beneficiaries.</li>
+          <li><strong>Depot Restocking Automation:</strong> Enable automated depot grain replenishment requests directly from the depletion velocity analytics engine.</li>
+        </ul>
+      </div>
+
+      <!-- Key Success Metrics Table -->
+      <div>
+        <h3>Key Milestone Targets & Impact Metrics</h3>
+        <table class="table-container">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Current Baseline (Legacy PDS)</th>
+              <th>Target with Aawaaz-e-Ration (Year 1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dealer Transaction Time</strong></td>
+              <td>75 – 90 seconds per customer</td>
+              <td><strong>12 – 18 seconds (Hands-free voice commit)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Wasted Trips Due to Stockout</strong></td>
+              <td>22% of citizen visits</td>
+              <td><strong>&lt; 4% (Real-time quota & queue radar)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Multilingual Inclusivity</strong></td>
+              <td>English & single official state language</td>
+              <td><strong>7 Major Indian Dialects with Voice TTS</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Cloud Cost per Transaction</strong></td>
+              <td>High server overhead on legacy portals</td>
+              <td><strong>₹0.00 (Zero-Key Edge Architecture)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top: 14px; text-align: center; background: #0f172a; color: white;">
+        <p style="font-size: 9.5pt; font-weight: 700; color: #fbbf24;">
+          Aawaaz-e-Ration: Empowering Every Indian Voice with Food Security & Digital Dignity.
+        </p>
+        <p style="font-size: 8pt; color: #cbd5e1; margin-top: 3px;">
+          Open Source Repository: https://github.com/RuthvikKarne/-Aawaaz-e-Ration · Docker: Port 3000:3000
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>Project: Aawaaz-e-Ration | Pitch Deck (PDF)</span>
+      <span>Launch Plan & Roadmap | Page 5 of 5</span>
+    </div>
+  </div>
+
+</body>
+</html>
