@@ -1,243 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aawaaz-e-Ration | Multi-Lingual Voice-First PDS Micro-Ledger Engine</title>
-  <meta name="description" content="India's voice-first public distribution assistant and micro-ledger engine. Zero key deployment, multi-dialect code-switching, real-time quota tracking." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23020617'%3E%E0%A4%86%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f8f7f3" />
+  <meta name="description" content="Aawaaz-e-Ration helps families check ration entitlements and helps fair price shop dealers keep a hands-free distribution ledger." />
+  <title>Aawaaz-e-Ration — Your ration, in your words</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231c4537'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='38' font-weight='700' fill='white'%3Eआ%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/landing.css" />
-  <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="bg-[#05070c] text-slate-100 min-h-screen selection:bg-amber-400 selection:text-slate-950 relative">
+<body>
+  <header class="site-header">
+    <nav class="nav-wrap" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Aawaaz-e-Ration home"><span class="brand-mark">आ</span><span>Aawaaz<span class="brand-separator">·</span>e<span class="brand-separator">·</span>Ration</span></a>
+      <div class="nav-links"><a href="#how-it-works">How it works</a><a href="#built-for">For families &amp; shops</a><a href="/dashboard">Shop dashboard</a></div>
+      <a class="button button-dark nav-cta" href="/index.html">Open the demo <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
 
-  <!-- Ambient Background Layers (ReactBits Style) -->
-  <div class="hero-dot-grid"></div>
-  <div class="glow-orb-1"></div>
-  <div class="glow-orb-2"></div>
-
-  <!-- Floating Nav Shell -->
-  <nav class="nav-shell">
-    <a href="/" class="nav-brand">
-      <div class="brand-glyph">आ</div>
-      <span>Aawaaz-e-Ration</span>
-    </a>
-
-    <div class="nav-menu">
-      <a href="/index.html" class="nav-item">Voice App</a>
-      <a href="/dashboard" class="nav-item">Analytics Hub</a>
-      <a href="/test" class="nav-item">System Health</a>
-      <a href="#how-it-works" class="nav-item">Architecture</a>
-      <a href="#impact" class="nav-item">Scale &amp; Impact</a>
-    </div>
-
-    <div class="flex items-center gap-3">
-      <a href="/index.html" class="btn-magnetic btn-primary-action">
-        <span>Launch App</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-      </a>
-    </div>
-  </nav>
-
-  <!-- Hero Section (Motion Primitives + ReactBits Shimmer) -->
-  <section class="relative pt-36 pb-20 px-4 max-w-6xl mx-auto text-center z-10">
-    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-6">
-      <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-      <span>National Food Security PDS Modernization</span>
-    </div>
-
-    <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight sm:leading-none">
-      Public Distribution System,<br/>
-      <span class="shimmer-headline">Re-Imagined in Spoken Voice.</span>
-    </h1>
-
-    <p class="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto mt-6 font-normal">
-      Serving 800M+ citizens without navigation barriers. Hands-free voice transactions for 500,000+ Fair Price Shop dealers measuring grain sacks with flour-dusted hands.
-    </p>
-
-    <div class="flex flex-wrap items-center justify-center gap-4 mt-8">
-      <a href="/index.html" class="btn-magnetic btn-primary-action text-base px-6 py-3">
-        <span>Try Live Interactive Voice Cockpit</span>
-        <span>🎙️</span>
-      </a>
-      <a href="/dashboard" class="btn-magnetic btn-secondary-action text-base px-6 py-3">
-        <span>View Real-Time Analytics</span>
-        <span>📊</span>
-      </a>
-      <a href="/test" class="btn-magnetic btn-secondary-action text-base px-6 py-3">
-        <span>Run 9-Point Self Test</span>
-        <span>🧪</span>
-      </a>
-    </div>
-
-    <!-- Live Metrics Counter Strip (Tactile KPI Banner) -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto mt-16 p-2 rounded-2xl bg-[#0a0e1a]/80 border border-white/5 backdrop-blur-xl">
-      <div class="p-4 text-center">
-        <p class="text-2xl sm:text-3xl font-extrabold text-white">800M+</p>
-        <p class="text-xs text-slate-400 font-medium mt-1">Beneficiaries Targeted</p>
+  <main>
+    <section class="hero page-width">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> A voice-first ration access demo</p>
+        <h1>Your ration.<br /><span>In your own words.</span></h1>
+        <p class="hero-intro">Check your family’s monthly entitlement, find a quieter time to visit your shop, or record a distribution—just by speaking.</p>
+        <div class="hero-actions"><a class="button button-dark" href="/index.html">Try the voice assistant <span aria-hidden="true">→</span></a><a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
+        <div class="language-note"><span class="language-icon" aria-hidden="true">अ</span><span><strong>Start in Hindi.</strong> Switch to Telugu, Marathi, Kannada, Tamil, Bengali, or English.</span><a href="/index.html" class="language-switch-link">Choose a language →</a></div>
       </div>
-      <div class="p-4 text-center border-l border-white/5">
-        <p class="text-2xl sm:text-3xl font-extrabold text-amber-400">&lt;600ms</p>
-        <p class="text-xs text-slate-400 font-medium mt-1">Voice Execution Latency</p>
-      </div>
-      <div class="p-4 text-center border-l border-white/5">
-        <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400">7+ Dialects</p>
-        <p class="text-xs text-slate-400 font-medium mt-1">Hindi, Telugu, Tamil, Marathi...</p>
-      </div>
-      <div class="p-4 text-center border-l border-white/5">
-        <p class="text-2xl sm:text-3xl font-extrabold text-sky-400">Zero-Key</p>
-        <p class="text-xs text-slate-400 font-medium mt-1">Instant Docker Execution</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive Bento Grid (Spotlight Cards) -->
-  <section class="max-w-6xl mx-auto px-4 py-16 z-10 relative">
-    <div class="text-center max-w-xl mx-auto mb-12">
-      <h2 class="text-xs font-bold uppercase tracking-widest text-amber-400">Tactile Micro-Architecture</h2>
-      <p class="text-3xl font-extrabold text-white mt-1">Engineered for Dusty Markets &amp; Low-Literacy Realities</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Bento 1: Dealer Voice Ledger -->
-      <div class="bento-card spotlight-card md:col-span-2">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-3xl">📒</span>
-          <span class="pill-badge">Merchant Mode</span>
+      <div class="hero-visual" aria-label="Preview of a ration entitlement card">
+        <div class="paper-grain"></div>
+        <div class="preview-top"><span class="preview-label">THIS MONTH · DEMO ACCOUNT</span><span class="account-pill"><span></span> Household 4821</span></div>
+        <div class="welcome-line"><span class="welcome-icon">नमस्ते</span><div><p>Your family’s balance</p><h2>Namaste, Ramesh ji</h2></div></div>
+        <p class="preview-caption">Available to collect this month</p>
+        <div class="grain-list">
+          <div class="grain-row"><span class="grain-symbol rice">रि</span><span class="grain-name">Rice<small>चावल</small></span><strong>15 <small>kg</small></strong><span class="grain-arrow">↗</span></div>
+          <div class="grain-row"><span class="grain-symbol wheat">गे</span><span class="grain-name">Wheat<small>गेहूं</small></span><strong>10 <small>kg</small></strong><span class="grain-arrow">↗</span></div>
+          <div class="grain-row"><span class="grain-symbol sugar">ची</span><span class="grain-name">Sugar<small>चीनी</small></span><strong>2 <small>kg</small></strong><span class="grain-arrow">↗</span></div>
         </div>
-        <h3 class="text-xl font-bold text-white">Hands-Free Merchant Ledger</h3>
-        <p class="text-sm text-slate-400 mt-2">
-          Dealers speak simple distribution phrases like <code class="text-amber-300 font-mono text-xs bg-slate-900 px-2 py-0.5 rounded">"Card 4821 ko 15 kilo chawal de diya"</code> into a Bluetooth headset while operating weighing scales. Eliminates physical POS keypad bottlenecks and touchscreen grime.
-        </p>
-        <div class="mt-6 p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs font-mono space-y-1.5">
-          <div class="text-slate-500">// Real-time Ledger Execution</div>
-          <div class="text-emerald-400">&gt; Biometric Fingerprint: VERIFIED</div>
-          <div class="text-amber-300">&gt; Quota Deducted: 15.00 kg Rice (Sita Shop Depot)</div>
-          <div class="text-slate-400">&gt; Audio Chime Triggered: [Double Sine Tone 880Hz / 1174Hz]</div>
-        </div>
+        <div class="shop-note"><span class="shop-pin">⌖</span><span><strong>Sita Shop</strong><small>Open today · About 4 people waiting</small></span><span class="shop-status">OPEN</span></div>
+        <div class="voice-caption"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>“Aapka is mahine ka ration…”</span><button type="button" aria-label="Replay sample greeting" id="speak-sample">↻</button></div>
+        <div class="card-footnote">Illustrative sample data · No real ration record is connected</div>
       </div>
+      <div class="hero-aside"><span class="aside-number">01</span><span>Less form-filling.<br />More getting things done.</span></div>
+    </section>
 
-      <!-- Bento 2: Anti-Corruption QR Receipts -->
-      <div class="bento-card spotlight-card">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-3xl">🧾</span>
-          <span class="pill-badge">Anti-Siphoning</span>
-        </div>
-        <h3 class="text-xl font-bold text-white">Cryptographic QR Receipts</h3>
-        <p class="text-sm text-slate-400 mt-2">
-          Generates an instantaneous verifiable QR receipt on every transaction with SHA-like hash validation. Can be printed or verified by citizens on phone cameras to prevent diversion.
-        </p>
+    <section class="trust-strip" aria-label="Product principles"><div class="trust-inner"><span><i>01</i> Speak naturally</span><span><i>02</i> Hear it back</span><span><i>03</i> Confirm before changes</span><span class="trust-note">Built for busy counters and everyday phones.</span></div></section>
+
+    <section id="how-it-works" class="section page-width">
+      <div class="section-heading"><div><p class="eyebrow">A simpler way through</p><h2>Start with what<br />you need today.</h2></div><p>Two clear paths. A family checking its balance, or a shopkeeper recording a distribution. Both begin with a conversation.</p></div>
+      <div class="journey-grid">
+        <article class="journey-card family-card"><div class="journey-meta"><span>01 / FOR FAMILIES</span><span class="round-icon">↗</span></div><div class="journey-illustration family-art" aria-hidden="true"><span class="sun"></span><span class="house">⌂</span><span class="art-line line-one"></span><span class="art-line line-two"></span><span class="speech-card">“Kitna chawal baaki hai?”</span></div><h3>Know before you go.</h3><p>Ask about your card, remaining grain, shop hours, or queue. Get a spoken answer without searching through forms.</p><a class="text-link" href="/index.html">Check a household balance <span>→</span></a></article>
+        <article class="journey-card dealer-card"><div class="journey-meta"><span>02 / FOR SHOPKEEPERS</span><span class="round-icon">↗</span></div><div class="journey-illustration dealer-art" aria-hidden="true"><span class="ledger-page"><i></i><i></i><i></i><b>✓</b></span><span class="dealer-speech">“Card 4821 ko 5 kilo chawal.”</span><span class="ink-dot"></span><span class="art-stamp">ENTRY<br />SAVED</span></div><h3>Keep the queue moving.</h3><p>Record a grain distribution hands-free. Check the spoken details and confirm before the demo ledger changes.</p><a class="text-link" href="/index.html?mode=dealer">Open the shop ledger <span>→</span></a></article>
       </div>
+    </section>
 
-      <!-- Bento 3: Dialect & Code-Switching -->
-      <div class="bento-card spotlight-card">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-3xl">🗣️</span>
-          <span class="pill-badge">Multilingual</span>
-        </div>
-        <h3 class="text-xl font-bold text-white">Regional Food Ontology</h3>
-        <p class="text-sm text-slate-400 mt-2">
-          Maps dialectal food variants naturally: <em>gehun / godhumalu / wheat</em>, <em>chawal / biyyam / rice</em>, <em>shakkar / panchadara / sugar</em> across Hindi, Telugu, Marathi, Tamil, Kannada, and Bengali.
-        </p>
-      </div>
+    <section id="built-for" class="field-section"><div class="field-inner page-width"><div class="field-copy"><p class="eyebrow">Designed for the real world</p><h2>A crowded shop.<br />A familiar language.<br /><span>No tiny buttons.</span></h2><p>Good public-service software should meet people where they are. Aawaaz keeps each step readable, speaks responses aloud, and asks for a clear confirmation before recording a distribution.</p><a class="button button-paper" href="/index.html">Try the voice flow <span>→</span></a></div><div class="field-details"><div class="detail-row"><span class="detail-index">A</span><div><h3>Talk the way you talk</h3><p>Say “chawal”, “biyyam”, or “rice”. Change the interface language whenever you need.</p></div></div><div class="detail-row"><span class="detail-index">B</span><div><h3>Works without a cloud key</h3><p>The demo uses your browser’s speech tools and a local sample service. A working internet connection and browser speech support may be needed.</p></div></div><div class="detail-row"><span class="detail-index">C</span><div><h3>Make the important step clear</h3><p>Unclear numbers get a chance to be corrected. Dealer entries need a deliberate confirmation.</p></div></div><div class="detail-row"><span class="detail-index">D</span><div><h3>Useful on a small screen</h3><p>Large controls and simple language keep the next action easy to spot at the counter or at home.</p></div></div></div></div></section>
 
-      <!-- Bento 4: Noise Recovery Safeguards -->
-      <div class="bento-card spotlight-card md:col-span-2">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-3xl">🛡️</span>
-          <span class="pill-badge">Noise Resilient</span>
-        </div>
-        <h3 class="text-xl font-bold text-white">Market Noise Confidence Loops</h3>
-        <p class="text-sm text-slate-400 mt-2">
-          In crowded grain depots, voice confidence can drop below 65%. The engine skips generic error prompts and asks targeted recovery questions alongside oversized tactile touch buttons (HAAN / NA).
-        </p>
-      </div>
-    </div>
-  </section>
+    <section class="demo-band page-width"><div><p class="eyebrow">An honest demo</p><h2>Sample records.<br />Real conversation.</h2><p>This prototype uses sample households and a local demo ledger. It is not connected to government PDS systems, Aadhaar, biometric devices, or live shop inventory.</p><a class="text-link" href="/test">See the local system check <span>→</span></a></div><div class="demo-quote"><span class="quote-mark">“</span><p>Mera ration card 4821 hai.<br /><em>Kitna gehu baaki hai?</em></p><div class="quote-answer"><span class="answer-mark">↳</span><span>“Aapke liye 10 kilo gehu baaki hai.”</span></div><span class="quote-locale">SAMPLE VOICE FLOW · HINDI</span></div></section>
 
-  <!-- Real-World Testimonials Section -->
-  <section class="max-w-6xl mx-auto px-4 py-12 z-10 relative">
-    <div class="text-center max-w-xl mx-auto mb-10">
-      <h2 class="text-xs font-bold uppercase tracking-widest text-emerald-400">Field Proven &amp; Validated</h2>
-      <p class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Voices From the Ration Depots</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="p-6 rounded-2xl bg-[#0a0f1d] border border-white/5 space-y-4">
-        <div class="text-amber-400 text-xl font-serif">“</div>
-        <p class="text-sm text-slate-300">
-          Pehle mujhe dukaan jaake line mein khada hona padta tha yeh jaanne ke liye ki ration mila ya nahi. Ab ghar se bol ke pata chal jaata hai ki kitna chawal bacha hai aur line kitni lambi hai. Bahut aasan hai.
-        </p>
-        <div class="pt-4 border-t border-white/5 flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center text-xs">R</div>
-          <div>
-            <p class="text-xs font-bold text-white">Rajamma Devi</p>
-            <p class="text-[11px] text-slate-500">PHH Beneficiary, Varanasi</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="p-6 rounded-2xl bg-[#0a0f1d] border border-white/5 space-y-4">
-        <div class="text-amber-400 text-xl font-serif">“</div>
-        <p class="text-sm text-slate-300">
-          Mera haath mein aata laga rehta hai toh touchscreen chalana mushkil hota tha. Ab main headset lagaake bolta hoon "Card 4821 ko 15 kilo chawal" aur entry ho jaati hai. Roz ka kaam aadha time mein hota hai.
-        </p>
-        <div class="pt-4 border-t border-white/5 flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center text-xs">S</div>
-          <div>
-            <p class="text-xs font-bold text-white">Sita Ram Verma</p>
-            <p class="text-[11px] text-slate-500">FPS Dealer, Lucknow</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="p-6 rounded-2xl bg-[#0a0f1d] border border-white/5 space-y-4">
-        <div class="text-amber-400 text-xl font-serif">“</div>
-        <p class="text-sm text-slate-300">
-          QR receipt aane ke baad koi dealer galat entry nahi kar sakta. Pehle kabhi kabhi kam ration milta tha aur pata bhi nahi chalta tha. Ab har transaction ka proof phone pe aa jaata hai.
-        </p>
-        <div class="pt-4 border-t border-white/5 flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center text-xs">A</div>
-          <div>
-            <p class="text-xs font-bold text-white">Anand Prasad</p>
-            <p class="text-[11px] text-slate-500">District Supply Officer, Patna</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Final Call to Action -->
-  <section class="max-w-4xl mx-auto px-4 py-16 text-center z-10 relative">
-    <div class="p-10 rounded-3xl bg-gradient-to-b from-slate-900 to-[#070a14] border border-amber-500/20 shadow-2xl relative overflow-hidden">
-      <h2 class="text-2xl sm:text-4xl font-extrabold text-white">Ready for Instant Hackathon Evaluation?</h2>
-      <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto mt-3">
-        Zero secrets or API keys required. Starts natively in under 3 seconds via Docker or local Node.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-4 mt-8">
-        <a href="/index.html" class="btn-magnetic btn-primary-action px-6 py-3">Open Voice Console</a>
-        <a href="/dashboard" class="btn-magnetic btn-secondary-action px-6 py-3">Explore Inventory Radar</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="border-t border-white/5 py-8 text-center text-xs text-slate-500">
-    <p>Aawaaz-e-Ration &bull; Built for Scaler x WisprFlow National Hackathon &bull; MIT Licensed</p>
-  </footer>
-
-  <!-- Spotlight Cursor Interactive Script -->
-  <script>
-    document.querySelectorAll('.spotlight-card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-      });
-    });
-  </script>
+    <section class="closing page-width"><p class="eyebrow">Aawaaz-e-Ration</p><h2>Ration services should<br />speak your language.</h2><a class="button button-dark" href="/index.html">Start with your voice <span>→</span></a><p class="closing-note">A Scaler × Wispr Flow hackathon prototype · Voice-first civic services</p></section>
+  </main>
+  <footer class="footer"><a class="brand" href="/"><span class="brand-mark">आ</span><span>Aawaaz<span class="brand-separator">·</span>e<span class="brand-separator">·</span>Ration</span></a><span>Built for the way people speak.</span><a href="/dashboard">Shop dashboard ↗</a></footer>
+  <script src="/landing.js"></script>
 </body>
 </html>

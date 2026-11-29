@@ -119,7 +119,7 @@ h1, h2, h3, h4, .font-heading {
 }
 
 .clean-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-color);
 }
 
 /* Metric Quota Cards with Fixed Heights for Alignment */

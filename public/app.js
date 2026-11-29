@@ -27,7 +27,8 @@
     micStream: null,
     chatMessages: [],
     notificationsEnabled: false,
-    queueCheckInterval: null
+    queueCheckInterval: null,
+    pendingTxToken: null
   };
 
   // DOM Elements
@@ -329,7 +330,7 @@
     if (query) {
       processVoiceCommand(query, state.speechConfidence || 0.95);
     } else {
-      console.log('No speech captured during session.');
+      if (el.micStatusLabel) el.micStatusLabel.textContent = 'No words captured. Try again or type below.';
     }
   }
 
@@ -386,15 +387,20 @@
 
     recognition.onerror = (e) => {
       console.warn('Speech recognition warning:', e.error);
-      if (e.error === 'no-speech') return; // Natural pause, don't break
+      if (e.error === 'no-speech') {
+        if (el.micStatusLabel && !state.speechBuffer.trim()) el.micStatusLabel.textContent = 'No words captured. Try again or type below.';
+        return;
+      }
       if (e.error === 'not-allowed') {
         state.shouldKeepListening = false;
         cleanupListeningUI();
-        alert('Microphone permission blocked in browser. Click the site settings/camera icon in your address bar to allow microphone access.');
+        if (el.micStatusLabel) el.micStatusLabel.textContent = 'Microphone access is blocked. Use text input instead.';
       } else if (e.error === 'audio-capture') {
         state.shouldKeepListening = false;
         cleanupListeningUI();
-        alert('Microphone not detected or in use by another app.');
+        if (el.micStatusLabel) el.micStatusLabel.textContent = 'No microphone found. Use text input instead.';
+      } else if (el.micStatusLabel) {
+        el.micStatusLabel.textContent = 'Could not hear clearly. Try again or type below.';
       }
     };
 
@@ -496,13 +502,20 @@
           user_type: state.userType,
           confidence,
           language: state.language,
-          require_confirmation: el.requireConfirmToggle ? el.requireConfirmToggle.checked : false,
+          require_confirmation: state.userType === 'DEALER',
           confirm_action: confirmAction,
-          pending_tx: state.pendingTx
+          pending_tx: state.pendingTx,
+          pending_tx_token: state.pendingTxToken
         })
       });
 
       const data = await res.json();
+
+      if (data.pending_tx_token) state.pendingTxToken = data.pending_tx_token;
+      if (data.intent === 'LOG_TRANSACTION' || data.status === 'CANCELLED') {
+        state.pendingTx = null;
+        state.pendingTxToken = null;
+      }
 
       if (data.tts_response) {
         speakTts(data.tts_response);
@@ -523,11 +536,13 @@
 
       if (data.status === 'CANCELLED') {
         state.pendingTx = null;
+        state.pendingTxToken = null;
         return;
       }
 
       if (data.intent === 'LOG_TRANSACTION') {
         state.pendingTx = null;
+        state.pendingTxToken = null;
         if (data.play_chime) playDoubleChime();
         if (data.ui_payload && data.ui_payload.transaction) {
           state.flashTxId = data.ui_payload.transaction.id;
@@ -542,6 +557,7 @@
       }
     } catch (err) {
       console.error('Command processing error:', err);
+      if (el.micStatusLabel) el.micStatusLabel.textContent = 'Could not reach the sample service. Check your connection and try again.';
     } finally {
       state.isProcessing = false;
       if (el.micStatusLabel && !state.isListening) {
@@ -585,7 +601,7 @@
   function updateBeneficiaryCards(p) {
     if (!p) return;
     if (el.beneficiaryCardPill && p.card_id) {
-      el.beneficiaryCardPill.textContent = `Card #${p.card_id} • ${p.beneficiary_name || ''}`;
+      el.beneficiaryCardPill.textContent = `${t('sampleAccount')} · Card #${p.card_id} · ${p.beneficiary_name || ''}`;
     }
     if (el.cardRiceVal && p.rice) el.cardRiceVal.textContent = p.rice;
     if (el.cardWheatVal && p.wheat) el.cardWheatVal.textContent = p.wheat;
@@ -593,7 +609,7 @@
     if (el.cardShopVal && p.shop_name) el.cardShopVal.textContent = p.shop_name;
     if (el.cardShopMeta && p.shop_status) {
       const match = p.shop_status.match(/\(([^)]+)\)/);
-      if (match) el.cardShopMeta.textContent = match[1];
+      if (match) el.cardShopMeta.textContent = `${t('sampleShop')} · ${match[1]}`;
     }
   }
 
@@ -604,6 +620,7 @@
       if (data.transactions) renderLedger(data.transactions);
     } catch (err) {
       console.error('State refresh error:', err);
+      if (el.ttsOutput) el.ttsOutput.textContent = 'Sample data is unavailable. Check that the demo service is running, then refresh.';
     }
   }
 
@@ -755,13 +772,13 @@
       if (!data.receipt) return;
 
       const r = data.receipt;
-      const qrData = `GOV-INDIA-PDS|${r.tx_id}|${r.card_id}|${r.item}|${r.quantity}${r.unit}|${r.timestamp}|${r.verification_hash}`;
+      const qrData = `AAWAAZ-DEMO|${r.tx_id}|${r.card_id}|${r.item}|${r.quantity}${r.unit}|${r.timestamp}`;
       const qrSvg = generateQRCodeSVG(qrData, 160);
 
       el.receiptContent.innerHTML = `
         <div style="text-align:center; border-bottom: 1px dashed #cbd5e1; padding-bottom:10px; margin-bottom:10px;">
-          <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">भारत सरकार | GOVT OF INDIA</div>
-          <div style="font-size:15px; font-weight:800; color:#0f172a;">सार्वजनिक वितरण प्रणाली (PDS)</div>
+          <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">AAWAAZ-E-RATION · DEMO RECORD</div>
+          <div style="font-size:15px; font-weight:800; color:#0f172a;">Sample distribution entry</div>
           <div style="font-size:11px; color:#475569;">${r.shop_name} (${r.shop_id})</div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:#1e293b;">
@@ -771,13 +788,13 @@
           <div><strong>${t('beneficiaryName')}:</strong></div><div style="font-weight:700;">${r.beneficiary_name}</div>
           <div><strong>Category:</strong></div><div>${r.category}</div>
           <div><strong>${t('itemQty')}:</strong></div><div style="font-weight:700; color:#15803d;">${r.quantity} ${r.unit} ${r.item}</div>
-          <div><strong>Authentication:</strong></div><div>${r.auth_method}</div>
+          <div><strong>Recorded by:</strong></div><div>${r.auth_method}</div>
           <div><strong>Dealer:</strong></div><div>${r.dealer_name}</div>
           <div><strong>${t('status')}:</strong></div><div><span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:12px; font-weight:700; font-size:10px;">${t('logged')}</span></div>
         </div>
         <div style="text-align:center; border-top: 1px dashed #cbd5e1; padding-top:10px; margin-top:10px;">
           <div style="display:flex; justify-content:center;">${qrSvg}</div>
-          <div style="font-size:9px; color:#64748b; margin-top:4px;">Hash: ${r.verification_hash}</div>
+          <div style="font-size:9px; color:#64748b; margin-top:4px;">QR contains this sample entry’s details.</div>
         </div>
       `;
 
@@ -831,8 +848,8 @@
     });
   }
 
-  if (el.confirmYesBtn) el.confirmYesBtn.addEventListener('click', () => processVoiceCommand('Haan', 0.99, 'YES'));
-  if (el.confirmNoBtn) el.confirmNoBtn.addEventListener('click', () => processVoiceCommand('Na', 0.99, 'NO'));
+  if (el.confirmYesBtn) el.confirmYesBtn.addEventListener('click', () => processVoiceCommand('Yes', 0.99, 'YES'));
+  if (el.confirmNoBtn) el.confirmNoBtn.addEventListener('click', () => processVoiceCommand('No', 0.99, 'NO'));
 
   if (el.clearChatBtn) {
     el.clearChatBtn.addEventListener('click', () => {
@@ -864,7 +881,7 @@
     el.downloadReceiptBtn.addEventListener('click', () => {
       if (!state.currentReceipt) return;
       const r = state.currentReceipt;
-      const text = `GOVERNMENT OF INDIA - NFSA PDS RECEIPT\nTX ID: ${r.tx_id}\nCard: ${r.full_card_number}\nBeneficiary: ${r.beneficiary_name}\nItem: ${r.quantity} ${r.unit} ${r.item}\nStatus: ${r.status}\nVerification Hash: ${r.verification_hash}`;
+      const text = `AAWAAZ-E-RATION — SAMPLE DEMO RECORD\nEntry ID: ${r.tx_id}\nCard: ${r.full_card_number}\nBeneficiary: ${r.beneficiary_name}\nItem: ${r.quantity} ${r.unit} ${r.item}\nStatus: ${r.status}\nRecorded by: ${r.auth_method}\nNot an official PDS receipt.`;
       const blob = new Blob([text], { type: 'text/plain' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -885,18 +902,37 @@
   document.querySelectorAll('.demo-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       const type = btn.getAttribute('data-demo');
+      const lang = state.language;
+      const beneficiaryExamples = {
+        'hi-IN': 'Mera ration card 4821 hai, kya gehun stock mein hai?',
+        'te-IN': 'Card 4821 wheat godhumalu unda?',
+        'en-IN': 'My ration card is 4821, is wheat available?',
+        'mr-IN': 'Mera ration card 4821 aahe, gahu aahe ka?',
+        'kn-IN': 'Card 4821 wheat ideya?',
+        'ta-IN': 'Card 4821 wheat irukka?',
+        'bn-IN': 'Card 4821 wheat ache?'
+      };
+      const dealerExamples = {
+        'hi-IN': 'Card 4821 ko 5 kilo chawal de diya',
+        'te-IN': 'Card 4821 ki 5 kilo biyyam ichanu',
+        'en-IN': 'Give card 4821 5 kilos rice',
+        'mr-IN': 'Card 4821 la 5 kilo tandul dila',
+        'kn-IN': 'Card 4821 ge 5 kilo akki kottiddene',
+        'ta-IN': 'Card 4821 ku 5 kilo arisi koduthen',
+        'bn-IN': 'Card 4821 ke 5 kilo chal dilam'
+      };
       if (type === 'beneficiary') {
         setMode('BENEFICIARY');
-        processVoiceCommand('Mera ration card 4821 hai, kya gehun stock mein hai?', 0.95);
+        processVoiceCommand(beneficiaryExamples[lang] || beneficiaryExamples['hi-IN'], 0.95);
       } else if (type === 'dealer') {
         setMode('DEALER');
-        processVoiceCommand('Card 4821 ko 15 kilo chawal de diya, biometric complete', 0.96);
+        processVoiceCommand(dealerExamples[lang] || dealerExamples['hi-IN'], 0.96);
       } else if (type === 'confirm') {
         setMode('DEALER');
         if (el.requireConfirmToggle) el.requireConfirmToggle.checked = true;
-        processVoiceCommand('Card 1024 ko 10 kilo gehun diya', 0.94);
+        processVoiceCommand(dealerExamples[lang] || dealerExamples['hi-IN'], 0.94);
       } else if (type === 'noise') {
-        processVoiceCommand('Shor... card... chawal...', 0.48);
+        processVoiceCommand(lang === 'en-IN' ? 'Noise... card... rice...' : lang === 'te-IN' ? 'Noise... card... biyyam...' : 'Shor... card... chawal...', 0.48);
       }
     });
   });
@@ -905,12 +941,14 @@
     btn.addEventListener('click', () => {
       const cardId = btn.getAttribute('data-card');
       setMode('BENEFICIARY');
-      processVoiceCommand(`Mera ration card ${cardId} hai`, 0.99);
+      const prefix = state.language === 'en-IN' ? 'My ration card is ' : state.language === 'te-IN' ? 'Naa ration card ' : 'Mera ration card ';
+      processVoiceCommand(`${prefix}${cardId}`, 0.99);
     });
   });
 
   // Init
   applyTheme(state.theme);
+  setMode(new URLSearchParams(window.location.search).get('mode') === 'dealer' ? 'DEALER' : 'BENEFICIARY');
   updateDomLanguage();
   refreshState();
   loadQueueCards();

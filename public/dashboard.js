@@ -220,7 +220,7 @@
 
       let innerHtml = `<div class="flex items-center justify-between text-xs font-bold text-slate-300">
         <span>🏪 ${shopName}</span>
-        <span class="text-slate-500 text-[11px]">Runway Days Remaining</span>
+        <span class="text-slate-500 text-[11px]">Estimated from sample history</span>
       </div>`;
 
       for (const [key, info] of Object.entries(comms)) {
@@ -233,7 +233,7 @@
           <div class="space-y-1">
             <div class="flex justify-between text-[11px]">
               <span class="text-slate-400">${info.label} (${info.current_stock} kg)</span>
-              <span class="font-bold ${textCol}">${days} days remaining</span>
+        <span class="font-bold ${textCol}">~${days} days (estimate)</span>
             </div>
             <div class="h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
               <div class="h-full ${color} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
@@ -258,7 +258,7 @@
         <div class="flex items-start justify-between">
           <div>
             <h3 class="text-sm font-extrabold text-white">${name}</h3>
-            <p class="text-xs text-slate-400">ID: ${shop.id} • Dealer: ${shop.dealer_name}</p>
+            <p class="text-xs text-slate-400">Shop ${shop.id} · ${shop.dealer_name}</p>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${qColor}-500/20 text-${qColor}-300 border border-${qColor}-500/40">
             ${shop.status}
@@ -266,7 +266,7 @@
         </div>
 
         <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
-          <span class="text-slate-400">Current Footfall Queue:</span>
+          <span class="text-slate-400">Sample queue estimate</span>
           <span class="font-black text-${qColor}-400 text-sm">${shop.queue_count} people</span>
         </div>
 
@@ -325,6 +325,12 @@
       renderGeoCards(stats.shops || {});
     } catch (err) {
       console.error('Failed to load dashboard:', err);
+      const banner = document.getElementById('alerts-banner');
+      const message = document.getElementById('alerts-text');
+      if (banner && message) {
+        banner.classList.remove('hidden');
+        message.textContent = 'Could not load sample data. Check that the local demo server is running, then refresh.';
+      }
     }
   }
 

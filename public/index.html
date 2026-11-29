@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aawaaz-e-Ration | National PDS Voice Assistant &amp; Ledger</title>
+  <title>Aawaaz-e-Ration | Voice assistant · Sample account</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23020617'%3E%E0%A4%86%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/gov-theme.css" />
+  <link rel="stylesheet" href="/workspace-layout.css" />
+  <link rel="stylesheet" href="/app-theme.css" />
 </head>
 <body class="selection:bg-amber-400 selection:text-slate-950">
 
@@ -16,7 +17,7 @@
   <!-- Top Minimalist Government Header -->
   <header class="top-nav">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- Official Emblem & Title -->
+      <!-- Aawaaz-e-Ration brand and sample status -->
       <div class="flex items-center gap-3">
         <div class="ashoka-badge">
           <svg viewBox="0 0 100 100" class="w-7 h-7 text-[#002b49]">
@@ -34,14 +35,14 @@
         </div>
         <div>
           <p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase leading-tight" data-i18n="govHeader">
-            भारत सरकार | उपभोक्ता मामले, खाद्य एवं सार्वजनिक वितरण मंत्रालय
+            A SAMPLE PDS VOICE ASSISTANT
           </p>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="portalTitle">
               आवाज़-ए-राशन (Aawaaz-e-Ration)
             </h1>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hidden sm:inline">
-              NFSA PDS
+              DEMO
             </span>
           </div>
         </div>
@@ -63,6 +64,7 @@
           🌙 <span class="hidden sm:inline" data-i18n="themeToggle">Dark</span>
         </button>
 
+        <a href="/" class="btn-ghost text-xs px-3 py-1.5"><span>←</span> <span>Home</span></a>
         <a href="/dashboard" class="btn-primary text-xs px-3 py-1.5">
           <span>📊</span> <span data-i18n="dashboard">डैशबोर्ड</span>
         </a>
@@ -73,7 +75,8 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6 app-main">
+    <section class="app-page-heading"><p class="app-kicker">VOICE ASSISTANT <span>·</span> SAMPLE ACCOUNT 4821</p><h1 data-i18n="appHeading">आप बोलें, हम सुनेंगे</h1><p data-i18n="appSubheading">अपना कोटा जानें या दुकान पर दिया गया राशन दर्ज करें।</p></section>
 
     <!-- Segmented Mode Switcher (Beneficiary vs Dealer) -->
     <section class="segmented-tabs">
@@ -114,7 +117,7 @@
                 ध्वनि तरंग एवं लाइव प्रतिलेखन
               </span>
             </div>
-            <span id="confidence-badge" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span id="confidence-badge" class="text-xs font-bold text-emerald-600 dark:text-emerald-400" aria-live="polite">
               <span data-i18n="confidence">सटीकता</span>: Ready
             </span>
           </div>
@@ -146,7 +149,7 @@
             🪪 लाभार्थी: 'मेरा राशन कार्ड 4821 है, क्या गेहूं उपलब्ध है?'
           </button>
           <button type="button" data-demo="dealer" class="demo-chip px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium text-slate-700 dark:text-slate-300 transition cursor-pointer" data-i18n="demoDealer">
-            📒 डीलर: 'कार्ड 4821 को 15 किलो चावल दिया, बायोमेट्रिक पूर्ण'
+            📒 डीलर: 'कार्ड 4821 को 5 किलो चावल दिया'
           </button>
           <button type="button" data-demo="confirm" class="demo-chip px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium text-slate-700 dark:text-slate-300 transition cursor-pointer" data-i18n="demoConfirm">
             🔁 पुष्टिकरण चक्र
@@ -167,10 +170,10 @@
           </div>
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400" data-i18n="ttsHeading">
-              सहायक स्वर प्रतिक्रिया (TTS)
+              ASSISTANT RESPONSE · SAMPLE ACCOUNT
             </p>
-            <p id="tts-output" class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 leading-snug">
-              नमस्ते! आवाज़-ए-राशन तैयार है। कृपया अपना राशन कार्ड नंबर या सवाल बोलें।
+            <p id="tts-output" class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 leading-snug" aria-live="polite">
+              नमस्ते! यह नमूना खाता है। कृपया कार्ड नंबर या अपना सवाल बोलें।
             </p>
           </div>
         </div>
@@ -180,7 +183,7 @@
       </div>
 
       <!-- Confirmation Panel -->
-      <div id="confirmation-panel" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-xl p-4 space-y-3">
+      <div id="confirmation-panel" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-xl p-4 space-y-3" role="alert" aria-live="assertive">
         <p id="confirmation-prompt-text" class="text-sm font-bold text-amber-900 dark:text-amber-200">
           आपने 15 किलो चावल कहा। सही है? हाँ या ना बोलें।
         </p>
@@ -232,10 +235,10 @@
     <section id="beneficiary-view" class="space-y-3.5">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <span>🪪</span> <span data-i18n="quotaHeading">मासिक राशन कोटा व निकटतम दुकान स्थिति</span>
+          <span>🪪</span> <span data-i18n="quotaHeading">Sample monthly allocation and household balance</span>
         </h2>
         <span id="beneficiary-card-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          Card #4821 • Ramesh Kumar
+          SAMPLE · Card #4821 · Ramesh Kumar
         </span>
       </div>
 
@@ -248,7 +251,7 @@
           <div class="min-w-0">
             <p class="text-xs font-medium text-slate-500" data-i18n="rice">चावल (Rice)</p>
             <p id="card-rice-val" class="text-2xl font-black text-slate-900 dark:text-white">15 kg</p>
-            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="remainingQuota">बचा हुआ कोटा</p>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="monthlyAllocation">Monthly demo allocation</p>
           </div>
         </div>
 
@@ -259,7 +262,7 @@
           <div class="min-w-0">
             <p class="text-xs font-medium text-slate-500" data-i18n="wheat">गेहूं (Wheat)</p>
             <p id="card-wheat-val" class="text-2xl font-black text-slate-900 dark:text-white">10 kg</p>
-            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="remainingQuota">बचा हुआ कोटा</p>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="monthlyAllocation">Monthly demo allocation</p>
           </div>
         </div>
 
@@ -270,7 +273,7 @@
           <div class="min-w-0">
             <p class="text-xs font-medium text-slate-500" data-i18n="sugar">चीनी (Sugar)</p>
             <p id="card-sugar-val" class="text-2xl font-black text-slate-900 dark:text-white">2 kg</p>
-            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="remainingQuota">बचा हुआ कोटा</p>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="monthlyAllocation">Monthly demo allocation</p>
           </div>
         </div>
 
@@ -281,7 +284,7 @@
           <div class="min-w-0">
             <p class="text-xs font-medium text-slate-500" data-i18n="assignedShop">आवंटित राशन दुकान</p>
             <p id="card-shop-val" class="text-base font-bold text-emerald-600 dark:text-emerald-400 truncate">Sita Shop</p>
-            <p id="card-shop-meta" class="text-[11px] text-slate-500">Open • Queue: 4</p>
+            <p id="card-shop-meta" class="text-[11px] text-slate-500">Sample shop · Simulated queue: 4</p>
           </div>
         </div>
       </div>
@@ -294,7 +297,7 @@
           <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider" data-i18n="queueRadarTitle">
             दुकान कतार व प्रतीक्षा समय रडार
           </h2>
-          <p class="text-xs text-slate-400">दुकान पर भीड़ होने पर समय की बर्बादी से बचें</p>
+            <p class="text-xs text-slate-400">Queue estimates shown here are simulated sample data.</p>
         </div>
         <div class="flex gap-2">
           <button id="enable-notifications-btn" type="button" class="btn-primary text-xs px-3 py-1.5">
@@ -317,15 +320,15 @@
           <h2 class="text-base font-bold text-slate-900 dark:text-white" data-i18n="merchantHeading">
             उचित मूल्य दुकान डिजिटल लेजर
           </h2>
-          <p class="text-xs text-slate-400" data-i18n="merchantSub">
-            अनाज तौलते समय बिना छुए बोलकर लेनदेन दर्ज करें।
+            <p class="text-xs text-slate-400" data-i18n="merchantSub">
+            Sample entries update the local demo ledger only.
           </p>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <label class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">
-            <input id="require-confirm-toggle" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
-            <span data-i18n="requireConfirmLabel">दोहरा पुष्टिकरण अनिवार्य करें</span>
+          <label class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 text-xs font-semibold" title="Every sample ledger entry requires an explicit confirmation.">
+            <input id="require-confirm-toggle" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" checked disabled />
+            <span>Confirmation required before saving</span>
           </label>
           <button id="reset-demo-btn" type="button" class="btn-ghost text-xs px-3 py-1.5">
             🔄 <span data-i18n="resetDemo">रीसेट करें</span>

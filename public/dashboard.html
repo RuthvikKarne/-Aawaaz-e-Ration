@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aawaaz-e-Ration | PDS Inventory Intelligence &amp; Depletion Radar</title>
+  <title>Aawaaz-e-Ration | Shop overview · Demo data</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23020617'%3E%E0%A4%86%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/workspace-layout.css" />
+  <link rel="stylesheet" href="/workspace-theme.css" />
 </head>
 <body class="bg-[#05070c] text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-400 selection:text-slate-950 relative dot-grid-bg">
 
@@ -24,53 +25,55 @@
         </a>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
-            PDS Intelligence &amp; Stock Radar
+            Shop overview
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Live Feed
+              Demo data
             </span>
           </h1>
-          <p class="text-xs text-slate-400">Inventory Heatmaps, Stock Velocity &amp; Queue Density Analytics</p>
+          <p class="text-xs text-slate-400">Sample stock, distribution records, and shop status</p>
         </div>
       </div>
 
       <div class="flex items-center gap-3">
         <button id="refresh-dashboard-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-          <span>🔄</span> Refresh State
+          <span>↻</span> Refresh data
         </button>
+        <a href="/" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-200 transition">Home</a>
         <a href="/index.html" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition flex items-center gap-1.5 shadow-md shadow-amber-400/20">
-          <span>🎙️</span> Voice Cockpit
+          <span>↗</span> Voice assistant
         </a>
         <a href="/test" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-200 transition">
-          <span>🧪</span> System Health
+          <span>System check</span>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 relative z-10">
-    <!-- Top Bklit-Inspired Statistical Metric Tiles -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 relative z-10 workspace-main">
+    <section class="workspace-title"><p>SHOP WORKSPACE <span>·</span> DEMO DATA</p><h2>Today at your shop</h2><span>Sample households and simulated stock totals for this prototype.</span></section>
+    <!-- Demo summary -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-amber-400/30 transition">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Beneficiaries Seeded</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Sample households</p>
           <span class="text-2xl">👥</span>
         </div>
         <p id="kpi-beneficiaries" class="text-3xl font-black text-white mt-2">--</p>
-        <p class="text-xs text-emerald-400 font-medium mt-1">100% Aadhaar / Biometric Seeded</p>
+        <p class="text-xs text-emerald-400 font-medium mt-1">Local sample records only</p>
       </div>
 
       <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-amber-400/30 transition">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Voice Transactions Logged</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Demo transactions</p>
           <span class="text-2xl">📒</span>
         </div>
         <p id="kpi-transactions" class="text-3xl font-black text-amber-300 mt-2">--</p>
-        <p class="text-xs text-slate-400 font-medium mt-1">Hands-Free Micro-Ledger Records</p>
+        <p class="text-xs text-slate-400 font-medium mt-1">Saved to the local demo ledger</p>
       </div>
 
       <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-emerald-400/30 transition">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Operational Depots</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Sample shops</p>
           <span class="text-2xl">🏪</span>
         </div>
         <p id="kpi-shops" class="text-3xl font-black text-emerald-300 mt-2">--</p>
@@ -79,11 +82,11 @@
 
       <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-rose-400/30 transition">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Low Stock Depletion Flags</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Low stock notices</p>
           <span class="text-2xl">⚠️</span>
         </div>
         <p id="kpi-alerts" class="text-3xl font-black text-rose-400 mt-2">--</p>
-        <p class="text-xs text-rose-300 font-medium mt-1">&lt; 50kg auto-restock threshold</p>
+        <p class="text-xs text-rose-300 font-medium mt-1">Based on sample balances</p>
       </div>
     </section>
 
@@ -101,16 +104,16 @@
       </span>
     </div>
 
-    <!-- Charts Row 1 (Bklit Visual Style: Subdued Grids & Rounded Bars) -->
+    <!-- Demo stock and household charts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Chart 1: Stock Levels by Depot -->
+      <!-- Sample stock levels -->
       <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2.5">
             <span class="text-xl">📊</span>
             <div>
-              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Depot Inventory Balances (kg)</h2>
-              <p class="text-xs text-slate-400">Live tonnage across Rice, Wheat &amp; Sugar</p>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Sample stock balances</h2>
+          <p class="text-xs text-slate-400">Current sample balances · kg</p>
             </div>
           </div>
           <div class="flex items-center gap-3 text-xs font-semibold">
@@ -142,16 +145,16 @@
       </section>
     </div>
 
-    <!-- Charts Row 2 -->
+    <!-- Sample forecast and distribution history -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Depletion Velocity Forecast -->
+      <!-- Sample stock estimate -->
       <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="text-xl">📉</span>
             <div>
-              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Stock Depletion Velocity Radar</h2>
-              <p class="text-xs text-slate-400">Calculated days-to-empty based on daily distribution velocity</p>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Stock runway estimate</h2>
+              <p class="text-xs text-slate-400">Estimated from sample transaction history</p>
             </div>
           </div>
         </div>
@@ -166,8 +169,8 @@
           <div class="flex items-center gap-2.5">
             <span class="text-xl">🌾</span>
             <div>
-              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Cumulative Grain Dispatched (kg)</h2>
-              <p class="text-xs text-slate-400">Authenticated volume distributed to beneficiaries</p>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Recorded distribution</h2>
+              <p class="text-xs text-slate-400">Recorded in the local demo ledger</p>
             </div>
           </div>
         </div>
@@ -183,12 +186,12 @@
         <div class="flex items-center gap-2.5">
           <span class="text-xl">🗺️</span>
           <div>
-            <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Fair Price Shop Geo Radar &amp; Footfall</h2>
-            <p class="text-xs text-slate-400">Live queue wait-times across municipal distribution zones</p>
+            <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Sample shop &amp; queue summary</h2>
+            <p class="text-xs text-slate-400">Simulated sample queue and shop information</p>
           </div>
         </div>
         <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 border border-white/10 text-slate-400">
-          Zone Sector 4 PDS
+          Demo zone
         </span>
       </div>
 
