@@ -6,8 +6,8 @@
       "name": "Sita Devi",
       "category": "AAY (Antyodaya)",
       "family_members": 6,
-      "rice_kg": 20,
-      "wheat_kg": 5,
+      "rice_kg": 15,
+      "wheat_kg": 0,
       "sugar_kg": 3,
       "shop": "Sita Shop"
     },
@@ -17,7 +17,7 @@
       "name": "Ramesh Kumar",
       "category": "PHH (Priority Household)",
       "family_members": 5,
-      "rice_kg": 15,
+      "rice_kg": 0,
       "wheat_kg": 10,
       "sugar_kg": 2,
       "shop": "Sita Shop"
@@ -38,10 +38,10 @@
     "Sita Shop": {
       "id": "FPS-104",
       "status": "Open",
-      "queue_count": 4,
+      "queue_count": 1,
       "stock": {
-        "rice_kg": 420,
-        "wheat_kg": 285,
+        "rice_kg": 375,
+        "wheat_kg": 280,
         "sugar_kg": 60
       },
       "dealer_name": "Sita Ram Verma"
@@ -59,6 +59,61 @@
     }
   },
   "transactions": [
+    {
+      "id": "TX-MX1UMG5R",
+      "timestamp": "2026-11-29T13:02:09.231Z",
+      "card_id": "1024",
+      "beneficiary_name": "Sita Devi",
+      "item": "Rice",
+      "quantity": 5,
+      "unit": "kg",
+      "auth_method": "Biometric Fingerprint",
+      "status": "Logged"
+    },
+    {
+      "id": "TX-MX1ISR3H",
+      "timestamp": "2026-11-29T07:31:07.949Z",
+      "card_id": "4821",
+      "beneficiary_name": "Ramesh Kumar",
+      "item": "Rice",
+      "quantity": 10,
+      "unit": "kg",
+      "auth_method": "Biometric Fingerprint",
+      "status": "Logged"
+    },
+    {
+      "id": "TX-MX1ISL5Z",
+      "timestamp": "2026-11-29T07:31:00.263Z",
+      "card_id": "4821",
+      "beneficiary_name": "Ramesh Kumar",
+      "item": "Rice",
+      "quantity": 15,
+      "unit": "kg",
+      "auth_method": "Biometric Fingerprint",
+      "status": "Logged"
+    },
+    {
+      "id": "TX-MX1IMHXT",
+      "timestamp": "2026-11-29T07:26:16.145Z",
+      "card_id": "1024",
+      "beneficiary_name": "Sita Devi",
+      "item": "Wheat",
+      "quantity": 5,
+      "unit": "kg",
+      "auth_method": "Biometric Fingerprint",
+      "status": "Logged"
+    },
+    {
+      "id": "TX-MX1IJP7Y",
+      "timestamp": "2026-11-29T07:24:05.614Z",
+      "card_id": "4821",
+      "beneficiary_name": "Ramesh Kumar",
+      "item": "Rice",
+      "quantity": 15,
+      "unit": "kg",
+      "auth_method": "Hands-Free Voice",
+      "status": "Logged"
+    },
     {
       "id": "TX-1001",
       "timestamp": "2026-11-28T11:03:45.956Z",

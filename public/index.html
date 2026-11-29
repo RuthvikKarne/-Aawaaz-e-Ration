@@ -3,288 +3,352 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aawaaz-e-Ration | Voice-First PDS Assistant & Dealer Ledger</title>
+  <title>Aawaaz-e-Ration | National PDS Voice Assistant &amp; Ledger</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23020617'%3E%E0%A4%86%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/gov-theme.css" />
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-400 selection:text-slate-950">
-  <!-- Top Header & Status Bar -->
-  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<body class="selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- National Saffron-White-Green Ribbon -->
+  <div class="tricolor-stripe"></div>
+
+  <!-- Top Minimalist Government Header -->
+  <header class="top-nav">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Official Emblem & Title -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20 text-slate-950 font-black text-xl">
-          आ
+        <div class="ashoka-badge">
+          <svg viewBox="0 0 100 100" class="w-7 h-7 text-[#002b49]">
+            <circle cx="50" cy="50" r="44" stroke="#002b49" stroke-width="4" fill="none"/>
+            <circle cx="50" cy="50" r="10" fill="#002b49"/>
+            <g stroke="#002b49" stroke-width="2">
+              <line x1="50" y1="50" x2="50" y2="6"/><line x1="50" y1="50" x2="50" y2="94"/>
+              <line x1="50" y1="50" x2="6" y2="50"/><line x1="50" y1="50" x2="94" y2="50"/>
+              <line x1="50" y1="50" x2="19" y2="19"/><line x1="50" y1="50" x2="81" y2="81"/>
+              <line x1="50" y1="50" x2="19" y2="81"/><line x1="50" y1="50" x2="81" y2="19"/>
+              <line x1="50" y1="50" x2="35" y2="10"/><line x1="50" y1="50" x2="65" y2="90"/>
+              <line x1="50" y1="50" x2="65" y2="10"/><line x1="50" y1="50" x2="35" y2="90"/>
+            </g>
+          </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-            Aawaaz-e-Ration
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
-              PDS Voice Engine
+          <p class="text-[10px] font-bold tracking-wider text-slate-500 uppercase leading-tight" data-i18n="govHeader">
+            भारत सरकार | उपभोक्ता मामले, खाद्य एवं सार्वजनिक वितरण मंत्रालय
+          </p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="portalTitle">
+              आवाज़-ए-राशन (Aawaaz-e-Ration)
+            </h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hidden sm:inline">
+              NFSA PDS
             </span>
-          </h1>
-          <p class="text-xs text-slate-400">Voice-First Ration Assistant &amp; Hands-Free Dealer Ledger</p>
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Engine Mode Badge -->
-        <div id="engine-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="engine-badge-text">Zero-Key Local Fallback Engine</span>
-        </div>
-
-        <!-- Language Selector -->
-        <select id="language-select" aria-label="Select Speech Language" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs font-semibold rounded-lg px-3 py-2 cursor-pointer hover:border-amber-400 transition">
-          <option value="hi-IN">🇮🇳 Hindi / Hinglish (hi-IN)</option>
-          <option value="te-IN">🇮🇳 Telugu (te-IN)</option>
-          <option value="en-IN">🇮🇳 English India (en-IN)</option>
+      <!-- Controls: Language Selector, Theme Switch, Links -->
+      <div class="flex items-center gap-2.5">
+        <select id="language-select" aria-label="Select Official Language" class="bg-white text-slate-900 border border-slate-300 dark:bg-slate-900 dark:text-white dark:border-slate-700 text-xs font-semibold rounded-lg px-2.5 py-1.5 cursor-pointer outline-none shadow-sm">
+          <option value="hi-IN">🇮🇳 हिन्दी (Hindi)</option>
+          <option value="te-IN">🇮🇳 తెలుగు (Telugu)</option>
+          <option value="en-IN">🇮🇳 English (India)</option>
+          <option value="mr-IN">🇮🇳 मराठी (Marathi)</option>
+          <option value="kn-IN">🇮🇳 ಕನ್ನಡ (Kannada)</option>
+          <option value="ta-IN">🇮🇳 தமிழ் (Tamil)</option>
+          <option value="bn-IN">🇮🇳 বাংলা (Bengali)</option>
         </select>
+
+        <button id="theme-toggle-btn" type="button" class="btn-ghost text-xs px-2.5 py-1.5">
+          🌙 <span class="hidden sm:inline" data-i18n="themeToggle">Dark</span>
+        </button>
+
+        <a href="/dashboard" class="btn-primary text-xs px-3 py-1.5">
+          <span>📊</span> <span data-i18n="dashboard">डैशबोर्ड</span>
+        </a>
+        <a href="/test" class="btn-ghost text-xs px-2.5 py-1.5 hidden sm:inline-flex">
+          <span>🧪</span> <span data-i18n="healthCheck">प्रणाली जांच</span>
+        </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-    <!-- Mode Switcher (Beneficiary vs Dealer) -->
-    <section aria-label="Workflow Mode Switcher" class="bg-slate-900 border border-slate-800 rounded-2xl p-2 grid grid-cols-2 gap-2 shadow-xl">
-      <button id="mode-beneficiary-btn" type="button" class="py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition bg-amber-400 text-slate-950 shadow-lg">
-        <span class="text-xl" aria-hidden="true">🪪</span>
-        <span>Beneficiary Mode (लाभार्थी)</span>
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Segmented Mode Switcher (Beneficiary vs Dealer) -->
+    <section class="segmented-tabs">
+      <button id="mode-beneficiary-btn" type="button" class="segmented-tab active-bene">
+        <span>🪪</span>
+        <span data-i18n="beneficiaryMode">नागरिक / लाभार्थी मोड</span>
       </button>
-      <button id="mode-dealer-btn" type="button" class="py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white">
-        <span class="text-xl" aria-hidden="true">📒</span>
-        <span>Dealer Ledger (डीलर मोड)</span>
+      <button id="mode-dealer-btn" type="button" class="segmented-tab">
+        <span>📒</span>
+        <span data-i18n="dealerMode">उचित मूल्य दुकानदार (FPS डीलर मोड)</span>
       </button>
     </section>
 
-    <!-- Voice Command Center -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
-      <div class="flex flex-col md:flex-row items-center gap-6">
-        <!-- Giant Mic Button -->
-        <div class="flex flex-col items-center gap-3 shrink-0">
-          <button id="mic-btn" type="button" aria-label="Tap to Speak" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-2xl shadow-orange-500/30 hover:scale-105 active:scale-95 transition cursor-pointer">
-            <svg id="mic-icon" class="w-11 h-11 relative z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <!-- Minimalist Voice Acoustic Console -->
+    <section class="clean-card p-6 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-7">
+        <!-- Modern Acoustic Listening Record Button -->
+        <div class="record-btn-wrapper shrink-0">
+          <button id="mic-btn" type="button" aria-label="Tap to Speak" class="record-btn">
+            <svg id="mic-icon" class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2" />
               <line x1="12" y1="19" x2="12" y2="23" stroke-linecap="round" />
               <line x1="8" y1="23" x2="16" y2="23" stroke-linecap="round" />
             </svg>
           </button>
-          <span id="mic-status-label" class="text-xs font-bold uppercase tracking-wider text-amber-300">
-            Tap Mic to Speak
+          <span id="mic-status-label" class="text-xs font-bold text-slate-700 dark:text-slate-300 tracking-wide text-center" data-i18n="tapToSpeak">
+            माइक दबाकर बोलें
           </span>
         </div>
 
-        <!-- Waveform + Live Transcript + Confidence -->
-        <div class="flex-1 w-full space-y-3">
+        <!-- Waveform, Live Transcript & Input Form -->
+        <div class="flex-1 w-full space-y-3.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Voice Waveform &amp; Transcript</span>
-            <span id="confidence-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              Confidence: Ready
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="waveformTitle">
+                ध्वनि तरंग एवं लाइव प्रतिलेखन
+              </span>
+            </div>
+            <span id="confidence-badge" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span data-i18n="confidence">सटीकता</span>: Ready
             </span>
           </div>
 
-          <!-- 16-bar Visual Audio Waveform -->
-          <div id="waveform-container" class="h-14 bg-slate-950/80 border border-slate-800 rounded-xl px-4 flex items-center justify-center gap-1.5 overflow-hidden">
-            <!-- Bars generated by app.js -->
+          <!-- 20-Bar Waveform -->
+          <div id="waveform-container" class="h-12 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 flex items-center justify-center gap-1.5 overflow-hidden">
+            <!-- Rendered by app.js -->
           </div>
 
-          <!-- Transcript Box & Manual Input -->
+          <!-- Text/Voice input -->
           <form id="manual-voice-form" class="flex gap-2">
             <input
               id="transcript-input"
               type="text"
-              placeholder="Speak or type voice command (e.g. 'Mera ration card 4821 hai...')"
-              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amber-400"
+              placeholder="स्वाभाविक रूप से बोलें या कार्ड संख्या लिखें..."
+              class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-amber-500 focus:outline-none transition"
             />
-            <button type="submit" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition shrink-0 cursor-pointer">
-              Send
+            <button type="submit" class="btn-primary shrink-0 text-xs px-4">
+              <span data-i18n="sendBtn">सत्यापित करें</span>
             </button>
           </form>
         </div>
       </div>
 
-      <!-- Quick Demo Scenario Chips (For Zero-Mic / Hackathon Testing) -->
-      <div class="pt-3 border-t border-slate-800/80">
-        <p class="text-xs font-semibold text-slate-400 mb-2">Quick Voice Simulation Presets (1-Click Demo):</p>
+      <!-- Quick 1-Click Fast Trial Chips -->
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
         <div class="flex flex-wrap gap-2">
-          <button type="button" data-demo="beneficiary" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-200 transition cursor-pointer">
-            🪪 Beneficiary: "Mera ration card 4821 hai, kya Sita shop pe gehun stock mein hai?"
+          <button type="button" data-demo="beneficiary" class="demo-chip px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium text-slate-700 dark:text-slate-300 transition cursor-pointer" data-i18n="demoBene">
+            🪪 लाभार्थी: 'मेरा राशन कार्ड 4821 है, क्या गेहूं उपलब्ध है?'
           </button>
-          <button type="button" data-demo="dealer" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-300 transition cursor-pointer">
-            📒 Dealer: "Card 4821 ko 15 kilo chawal de diya, fingerprint complete"
+          <button type="button" data-demo="dealer" class="demo-chip px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium text-slate-700 dark:text-slate-300 transition cursor-pointer" data-i18n="demoDealer">
+            📒 डीलर: 'कार्ड 4821 को 15 किलो चावल दिया, बायोमेट्रिक पूर्ण'
           </button>
-          <button type="button" data-demo="confirm" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-sky-300 transition cursor-pointer">
-            🔁 Confirmation Loop: "Card 1024 ko 10 kilo gehun de diya"
+          <button type="button" data-demo="confirm" class="demo-chip px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium text-slate-700 dark:text-slate-300 transition cursor-pointer" data-i18n="demoConfirm">
+            🔁 पुष्टिकरण चक्र
           </button>
-          <button type="button" data-demo="noise" class="demo-chip px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-rose-500/40 text-xs font-medium text-rose-300 transition cursor-pointer">
-            🔊 Noise Recovery (&lt;65%): "Shor... card... chawal..."
+          <button type="button" data-demo="noise" class="demo-chip px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium text-slate-700 dark:text-slate-300 transition cursor-pointer" data-i18n="demoNoise">
+            🔊 शोर पुनर्प्राप्ति
           </button>
         </div>
       </div>
     </section>
 
-    <!-- TTS Assistant Response & Safeguard Alerts -->
-    <section id="assistant-banner" class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+    <!-- Voice Agent Audio Output Response Card -->
+    <section class="clean-card p-5 space-y-3">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xl shrink-0" aria-hidden="true">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
             🗣️
           </div>
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Assistant Voice Response (TTS)</p>
-            <p id="tts-output" class="text-base sm:text-lg font-semibold text-white mt-0.5">
-              Namaste! Aawaaz-e-Ration taiyaar hai. Kripya apna ration card number ya sawal bolein.
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400" data-i18n="ttsHeading">
+              सहायक स्वर प्रतिक्रिया (TTS)
+            </p>
+            <p id="tts-output" class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mt-0.5 leading-snug">
+              नमस्ते! आवाज़-ए-राशन तैयार है। कृपया अपना राशन कार्ड नंबर या सवाल बोलें।
             </p>
           </div>
         </div>
-        <button id="replay-tts-btn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 shrink-0 cursor-pointer">
-          🔊 Replay
+        <button id="replay-tts-btn" type="button" class="btn-ghost text-xs px-3 py-1.5 shrink-0">
+          🔊 <span data-i18n="replayBtn">पुनः सुनें</span>
         </button>
       </div>
 
-      <!-- Numeric Confirmation Loop Fallback UI (Extra-Large HAAN / NA Touch Buttons) -->
-      <div id="confirmation-panel" class="hidden bg-slate-950 border-2 border-amber-400/60 rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <p id="confirmation-prompt-text" class="text-base font-bold text-amber-300">
-            Aapne 15 kilo chawal kaha. Sahi hai? Haan ya Na bolein.
-          </p>
-          <span class="text-xs font-semibold text-slate-400">Touch or say "Haan" / "Na"</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="confirm-yes-btn" type="button" class="py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-xl tracking-wide shadow-lg shadow-emerald-600/30 transition cursor-pointer">
-            ✅ HAAN (YES)
+      <!-- Confirmation Panel -->
+      <div id="confirmation-panel" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 rounded-xl p-4 space-y-3">
+        <p id="confirmation-prompt-text" class="text-sm font-bold text-amber-900 dark:text-amber-200">
+          आपने 15 किलो चावल कहा। सही है? हाँ या ना बोलें।
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirm-yes-btn" type="button" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition cursor-pointer">
+            ✅ <span data-i18n="confirmYes">हाँ (सही है)</span>
           </button>
-          <button id="confirm-no-btn" type="button" class="py-4 px-6 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-98 text-white font-black text-xl tracking-wide shadow-lg shadow-rose-600/30 transition cursor-pointer">
-            ❌ NA (NO)
+          <button id="confirm-no-btn" type="button" class="py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition cursor-pointer">
+            ❌ <span data-i18n="confirmNo">नहीं (गलत)</span>
           </button>
         </div>
       </div>
 
-      <!-- Noise Recovery Fallback UI -->
-      <div id="noise-recovery-panel" class="hidden bg-rose-950/50 border-2 border-rose-500/60 rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <p class="text-sm font-bold text-rose-200">
-            ⚠️ High Ambient Noise Detected (Confidence &lt; 65%). Please speak clearly or tap a Ration Card below:
-          </p>
-          <button id="retry-mic-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
-            🎙️ Retry Voice
-          </button>
-        </div>
+      <!-- Noise Fallback Panel -->
+      <div id="noise-recovery-panel" class="hidden bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 rounded-xl p-4 space-y-2.5">
+        <p class="text-xs font-semibold text-rose-800 dark:text-rose-200" data-i18n="noisePrompt">
+          बाजार में अत्यधिक शोर पहचाना गया। कृपया कार्ड चुनें:
+        </p>
         <div class="flex flex-wrap gap-2">
-          <button type="button" data-card="4821" class="quick-card-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 font-bold text-sm border border-slate-700 transition cursor-pointer">
+          <button type="button" data-card="4821" class="quick-card-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
             Card #4821 (Ramesh Kumar)
           </button>
-          <button type="button" data-card="1024" class="quick-card-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 font-bold text-sm border border-slate-700 transition cursor-pointer">
+          <button type="button" data-card="1024" class="quick-card-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
             Card #1024 (Sita Devi)
           </button>
-          <button type="button" data-card="7392" class="quick-card-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 font-bold text-sm border border-slate-700 transition cursor-pointer">
+          <button type="button" data-card="7392" class="quick-card-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
             Card #7392 (Lakshmi Narayana)
           </button>
         </div>
       </div>
     </section>
 
-    <!-- WORKFLOW A: BENEFICIARY VIEW -->
-    <section id="beneficiary-view" class="space-y-4">
+    <!-- Chat History Audit Stream -->
+    <section class="clean-card">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider" data-i18n="voiceLogHeading">
+          वॉयस संवाद व लेनदेन इतिहास
+        </span>
+        <button id="clear-chat-btn" type="button" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" data-i18n="clearLog">
+          साफ करें
+        </button>
+      </div>
+      <div id="chat-container" class="p-4 space-y-3 max-h-64 overflow-y-auto">
+        <!-- Bubbles injected dynamically -->
+      </div>
+    </section>
+
+    <!-- Beneficiary Quota View (Fixed Widths, Alignment Stable) -->
+    <section id="beneficiary-view" class="space-y-3.5">
       <div class="flex items-center justify-between flex-wrap gap-2">
-        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-          <span>🪪</span> Ration Quota &amp; Shop Availability
+        <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🪪</span> <span data-i18n="quotaHeading">मासिक राशन कोटा व निकटतम दुकान स्थिति</span>
         </h2>
-        <span id="beneficiary-card-pill" class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-bold text-sm">
+        <span id="beneficiary-card-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           Card #4821 • Ramesh Kumar
         </span>
       </div>
 
-      <!-- High-Contrast Low-Literacy Metric Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Rice Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
-          <div class="w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+      <!-- Quota Cards with Fixed Geometry -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="clean-card quota-card">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-2xl flex items-center justify-center shrink-0">
             🍚
           </div>
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Rice (चावल)</p>
-            <p id="card-rice-val" class="text-3xl font-black text-white mt-0.5">15 kg</p>
-            <p class="text-xs text-emerald-400 font-semibold">Remaining Quota</p>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500" data-i18n="rice">चावल (Rice)</p>
+            <p id="card-rice-val" class="text-2xl font-black text-slate-900 dark:text-white">15 kg</p>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="remainingQuota">बचा हुआ कोटा</p>
           </div>
         </div>
 
-        <!-- Wheat Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
-          <div class="w-14 h-14 rounded-2xl bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+        <div class="clean-card quota-card">
+          <div class="w-12 h-12 rounded-xl bg-yellow-500/10 text-2xl flex items-center justify-center shrink-0">
             🌾
           </div>
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Wheat (गेहूं)</p>
-            <p id="card-wheat-val" class="text-3xl font-black text-white mt-0.5">10 kg</p>
-            <p class="text-xs text-emerald-400 font-semibold">Remaining Quota</p>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500" data-i18n="wheat">गेहूं (Wheat)</p>
+            <p id="card-wheat-val" class="text-2xl font-black text-slate-900 dark:text-white">10 kg</p>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="remainingQuota">बचा हुआ कोटा</p>
           </div>
         </div>
 
-        <!-- Sugar Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
-          <div class="w-14 h-14 rounded-2xl bg-sky-400/15 border border-sky-400/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+        <div class="clean-card quota-card">
+          <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-2xl flex items-center justify-center shrink-0">
             🍬
           </div>
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Sugar (चीनी)</p>
-            <p id="card-sugar-val" class="text-3xl font-black text-white mt-0.5">2 kg</p>
-            <p class="text-xs text-emerald-400 font-semibold">Remaining Quota</p>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500" data-i18n="sugar">चीनी (Sugar)</p>
+            <p id="card-sugar-val" class="text-2xl font-black text-slate-900 dark:text-white">2 kg</p>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" data-i18n="remainingQuota">बचा हुआ कोटा</p>
           </div>
         </div>
 
-        <!-- Shop Status Card -->
-        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 flex items-center gap-4 shadow-lg">
-          <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+        <div class="clean-card quota-card">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-2xl flex items-center justify-center shrink-0">
             🏪
           </div>
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Fair Price Shop</p>
-            <p id="card-shop-val" class="text-lg font-extrabold text-emerald-300 mt-0.5">Sita Shop</p>
-            <p id="card-shop-meta" class="text-xs text-slate-300 font-semibold">Open • Queue: 4</p>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500" data-i18n="assignedShop">आवंटित राशन दुकान</p>
+            <p id="card-shop-val" class="text-base font-bold text-emerald-600 dark:text-emerald-400 truncate">Sita Shop</p>
+            <p id="card-shop-meta" class="text-[11px] text-slate-500">Open • Queue: 4</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WORKFLOW B: DEALER HANDS-FREE LEDGER VIEW -->
+    <!-- Queue Density Radar -->
+    <section class="clean-card p-5 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider" data-i18n="queueRadarTitle">
+            दुकान कतार व प्रतीक्षा समय रडार
+          </h2>
+          <p class="text-xs text-slate-400">दुकान पर भीड़ होने पर समय की बर्बादी से बचें</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="enable-notifications-btn" type="button" class="btn-primary text-xs px-3 py-1.5">
+            🔔 <span data-i18n="enableAlerts">कतार अलर्ट चालू करें</span>
+          </button>
+          <button id="simulate-queue-btn" type="button" class="btn-ghost text-xs px-3 py-1.5">
+            🔄 <span data-i18n="simulateQueue">कतार बदलाव देखें</span>
+          </button>
+        </div>
+      </div>
+      <div id="queue-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Injected dynamically -->
+      </div>
+    </section>
+
+    <!-- Dealer Hands-Free Ledger View -->
     <section id="dealer-view" class="hidden space-y-4">
       <div class="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-            <span>📒</span> Live Merchant Transaction Ledger
+          <h2 class="text-base font-bold text-slate-900 dark:text-white" data-i18n="merchantHeading">
+            उचित मूल्य दुकान डिजिटल लेजर
           </h2>
-          <p class="text-xs text-slate-400">Speak ration distribution commands hands-free. New entries flash green with audio chime.</p>
+          <p class="text-xs text-slate-400" data-i18n="merchantSub">
+            अनाज तौलते समय बिना छुए बोलकर लेनदेन दर्ज करें।
+          </p>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap">
-          <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 cursor-pointer">
-            <input id="require-confirm-toggle" type="checkbox" class="accent-amber-400 w-4 h-4" />
-            <span>Require Haan/Na Confirmation</span>
+        <div class="flex items-center gap-2.5">
+          <label class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">
+            <input id="require-confirm-toggle" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
+            <span data-i18n="requireConfirmLabel">दोहरा पुष्टिकरण अनिवार्य करें</span>
           </label>
-          <button id="reset-demo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
-            🔄 Reset Demo Data
+          <button id="reset-demo-btn" type="button" class="btn-ghost text-xs px-3 py-1.5">
+            🔄 <span data-i18n="resetDemo">रीसेट करें</span>
           </button>
         </div>
       </div>
 
-      <!-- Ledger Table -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <div class="clean-card overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="clean-table">
             <thead>
-              <tr class="bg-slate-950/80 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
-                <th class="py-3.5 px-4">TX ID</th>
-                <th class="py-3.5 px-4">Card ID</th>
-                <th class="py-3.5 px-4">Beneficiary</th>
-                <th class="py-3.5 px-4">Item &amp; Qty</th>
-                <th class="py-3.5 px-4">Verification</th>
-                <th class="py-3.5 px-4">Status</th>
+              <tr>
+                <th data-i18n="txId">लेनदेन संख्या</th>
+                <th data-i18n="cardId">कार्ड संख्या</th>
+                <th data-i18n="beneficiaryName">लाभार्थी का नाम</th>
+                <th data-i18n="itemQty">वस्तु एवं मात्रा</th>
+                <th data-i18n="authMethod">प्रमाणीकरण</th>
+                <th data-i18n="status">स्थिति</th>
+                <th data-i18n="receipt">डिजिटल रसीद</th>
               </tr>
             </thead>
-            <tbody id="ledger-tbody" class="divide-y divide-slate-800/80 text-sm">
-              <!-- Populated dynamically by app.js -->
+            <tbody id="ledger-tbody">
+              <!-- Rendered by app.js -->
             </tbody>
           </table>
         </div>
@@ -292,6 +356,30 @@
     </section>
   </main>
 
+  <!-- Digital QR Receipt Modal -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full mx-4 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="receiptModalTitle">
+          🧾 डिजिटल राशन रसीद
+        </h3>
+        <button id="close-receipt-btn" type="button" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs">✕</button>
+      </div>
+      <div id="receipt-content" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
+        <!-- Rendered by app.js -->
+      </div>
+      <div class="flex gap-2">
+        <button id="print-receipt-btn" type="button" class="btn-primary flex-1 py-2 text-xs">
+          🖨️ <span data-i18n="printSlip">प्रिंट करें</span>
+        </button>
+        <button id="download-receipt-btn" type="button" class="btn-ghost flex-1 py-2 text-xs">
+          📥 <span data-i18n="downloadTxt">डाउनलोड करें</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

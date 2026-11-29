@@ -2,6 +2,29 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 
+// Load environment variables from .env if present
+try {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    lines.forEach(line => {
+      const match = line.match(/^\s*([\w_]+)\s*=\s*(.*)?\s*$/);
+      if (match && !match[1].startsWith('#')) {
+        const key = match[1];
+        let val = (match[2] || '').trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        if (!process.env[key]) {
+          process.env[key] = val;
+        }
+      }
+    });
+  }
+} catch (e) {
+  console.warn('Could not load .env file:', e.message);
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DB_PATH = path.join(__dirname, 'data', 'mockDb.json');
@@ -9,12 +32,20 @@ const DB_PATH = path.join(__dirname, 'data', 'mockDb.json');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Serve landing page at root
+// Serve routes
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'landing.html'));
 });
 
-// Initial fallback seed in case mockDb.json is missing or unreadable
+app.get('/dashboard', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get('/test', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'test.html'));
+});
+
+// Seed data
 const DEFAULT_SEED = {
   beneficiaries: {
     "4821": {
@@ -101,89 +132,281 @@ function saveDb() {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
     fs.writeFileSync(DB_PATH, JSON.stringify(mockDb, null, 2), 'utf8');
   } catch (err) {
-    console.warn('Could not persist mockDb.json (continuing in-memory):', err.message);
+    console.warn('Could not persist mockDb.json:', err.message);
   }
 }
 
 function getEngineStatus() {
-  const wisprKeySet = Boolean(
-    process.env.WISPR_FLOW_API_KEY && process.env.WISPR_FLOW_API_KEY !== 'KEY_NOT_SET'
-  );
-  const openaiKeySet = Boolean(
-    process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'KEY_NOT_SET'
-  );
+  const wisprKeySet = Boolean(process.env.WISPR_FLOW_API_KEY && process.env.WISPR_FLOW_API_KEY !== 'KEY_NOT_SET');
+  const openaiKeySet = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'KEY_NOT_SET');
   return {
     wisprKeySet,
     openaiKeySet,
     mode: wisprKeySet ? 'CLOUD_ACTIVE' : 'ZERO_KEY_LOCAL_FALLBACK',
-    key_notice: wisprKeySet
-      ? 'Wispr Flow Cloud Engine Active'
-      : 'Wispr Flow Key Not Set — Local Web Speech Engine Active'
+    key_notice: wisprKeySet ? 'Wispr Flow Cloud Active' : 'Zero-Key Local Engine Active'
   };
 }
 
+// Extract card ID strictly
 function extractCardId(text) {
-  // Match 12-digit card number (with optional spaces) and take last 4 digits
+  // 12-digit format
   const twelveDigit = text.match(/(\d{4})[\s-]*(\d{4})[\s-]*(\d{4})/);
-  if (twelveDigit) {
-    return twelveDigit[3];
+  if (twelveDigit) return twelveDigit[3];
+
+  // 4-digit standalone
+  const fourDigits = text.match(/\b(\d{4})\b/g);
+  if (fourDigits) {
+    for (const d of fourDigits) {
+      if (mockDb.beneficiaries[d]) return d;
+    }
+    return fourDigits[0];
   }
-  // Match 4-digit card ID
-  const fourDigit = text.match(/\b(\d{4})\b/);
-  if (fourDigit && mockDb.beneficiaries[fourDigit[1]]) {
-    return fourDigit[1];
-  }
-  if (fourDigit) {
-    return fourDigit[1];
-  }
-  // Match by beneficiary name
-  if (text.includes('sita devi')) return '1024';
-  if (text.includes('lakshmi')) return '7392';
-  if (text.includes('ramesh')) return '4821';
-  return '4821';
+
+  // Name matches
+  if (/sita|devi/i.test(text)) return '1024';
+  if (/lakshmi|narayana/i.test(text)) return '7392';
+  if (/ramesh|kumar/i.test(text)) return '4821';
+
+  return null; // Return null if not identified
 }
 
 function extractItem(text) {
-  if (/gehun|gehu|wheat|godhumai|atta/i.test(text)) {
-    return { key: 'wheat_kg', label: 'Wheat', hindi: 'gehun' };
+  if (/gehun|gehu|wheat|godhuma|godhumai|atta|gom|गेहूं|गेहू|गहू|గోధుమ|கோதுமை|গম/i.test(text)) {
+    return { key: 'wheat_kg', label: 'Wheat', hindi: 'gehun', telugu: 'godhumalu', marathi: 'gahu' };
   }
-  if (/chini|sugar|shakkar|panchadara/i.test(text)) {
-    return { key: 'sugar_kg', label: 'Sugar', hindi: 'chini' };
+  if (/chini|sugar|shakkar|panchadara|sakhar|चीनी|शक्कर|साखर|చక్కెర|சர்க்கரை|চিনি/i.test(text)) {
+    return { key: 'sugar_kg', label: 'Sugar', hindi: 'chini', telugu: 'panchadara', marathi: 'sakhar' };
   }
-  // Default to Rice (chawal / biyyam)
-  return { key: 'rice_kg', label: 'Rice', hindi: 'chawal' };
+  if (/chawal|rice|biyyam|tandul|arisi|chal|चावल|तांदूळ|బియ్యం|அரிசி|চাল/i.test(text)) {
+    return { key: 'rice_kg', label: 'Rice', hindi: 'chawal', telugu: 'biyyam', marathi: 'tandul' };
+  }
+  return null;
 }
 
 function extractQuantity(text, cardId) {
-  // Look for number followed by kg/kilo/kilogram
-  const qtyMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo|kilogram|किलो)/i);
-  if (qtyMatch) {
-    return Math.max(1, Math.round(Number(qtyMatch[1])));
-  }
-  // Fallback: look for standalone 1-2 digit number that is NOT the card ID
+  const qtyMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo|kilogram|किलो|కిలో|केजी)/i);
+  if (qtyMatch) return Math.max(1, Math.round(Number(qtyMatch[1])));
+
   const numbers = text.match(/\b(\d{1,2})\b/g) || [];
   for (const num of numbers) {
-    if (num !== cardId) {
-      return Math.max(1, Number(num));
-    }
+    if (num !== cardId) return Math.max(1, Number(num));
   }
-  return 15;
+  return null;
 }
 
 function extractShop(text, defaultShop) {
-  if (/ram\s*ration|ram\s*shop/i.test(text)) return 'Ram Ration Kendra';
-  if (/sita\s*shop|sita\s*ration/i.test(text)) return 'Sita Shop';
+  if (/ram\s*ration|ram\s*shop|ram/i.test(text)) return 'Ram Ration Kendra';
+  if (/sita\s*shop|sita\s*ration|sita/i.test(text)) return 'Sita Shop';
   return defaultShop || 'Sita Shop';
+}
+
+function answerGeneralQuery(text, lang) {
+  const q = text.toLowerCase();
+
+  // 1. Timing / Opening hours
+  if (/time|timing|kab khulta|kab band|hours|samay|समय|टाइम|वक़्त|वेळ|opening|when open|eppudu|velalu|వేళలు|సమయం|ಸಮಯ|நேரம்|সময়/i.test(q)) {
+    if (lang === 'te-IN') return 'రేషన్ దుకాణం ఉదయం 8:00 నుండి మధ్యాహ్నం 1:00 వరకు, సాయంత్రం 4:00 నుండి రాత్రి 8:00 వరకు తెరిచి ఉంటుంది.';
+    if (lang === 'mr-IN') return 'रेशन दुकान सकाळी ८:०० ते दुपारी १:०० आणि संध्याकाळी ४:०० ते रात्री ८:०० पर्यंत उघडे असते.';
+    if (lang === 'kn-IN') return 'ರೇಷನ್ ಅಂಗಡಿಯು ಬೆಳಿಗ್ಗೆ 8:00 ರಿಂದ ಮಧ್ಯಾಹ್ನ 1:00 ರವರೆಗೆ ಮತ್ತು ಸಂಜೆ 4:00 ರಿಂದ ರಾತ್ರಿ 8:00 ರವರೆಗೆ ತೆರೆದಿರುತ್ತದೆ.';
+    if (lang === 'ta-IN') return 'நியாயவிலைக் கடை காலை 8:00 மணி முதல் மதியம் 1:00 மணி வரையிலும், மாலை 4:00 மணி முதல் இரவு 8:00 மணி வரையிலும் செயல்படும்.';
+    if (lang === 'bn-IN') return 'রেশন দোকান সকাল ৮:০০ থেকে দুপুর ১:০০ এবং বিকেল ৪:০০ থেকে রাত ৮:০০ পর্যন্ত খোলা থাকে।';
+    if (lang === 'en-IN') return 'Fair price ration shops operate from 8:00 AM to 1:00 PM and 4:00 PM to 8:00 PM on all working days.';
+    return 'राशन दुकान सुबह 8:00 बजे से दोपहर 1:00 बजे तक, और शाम 4:00 बजे से रात 8:00 बजे तक खुली रहती है।';
+  }
+
+  // 2. Documents required / पात्रता / Documents / New Card / eKYC
+  if (/document|kaagaz|kagaz|कागज़|कागजात|दस्तावेज|पात्रता|proof|aadhaar|आधार|patrata|documents|patramulu|పత్రాలు|ఆధార్|apply|new card|naya card|नया कार्ड|ekyc|e-kyc/i.test(q)) {
+    if (lang === 'te-IN') return 'రేషన్ తీసుకోవడానికి మీ ఆధార్ కార్డు మరియు రేషన్ కార్డు నంబరు సరిపోతుంది. ఈ-కేవైసీ కోసం బయోమెట్రిక్ వేలిముద్ర తప్పనిసరి.';
+    if (lang === 'mr-IN') return 'रेशन घेण्यासाठी आपले आधार कार्ड आणि रेशन कार्ड आवश्यक आहे. ई-केवायसीसाठी बायोमेट्रिक अंगठा अनिवार्य आहे.';
+    if (lang === 'kn-IN') return 'ರೇಷನ್ ಪಡೆಯಲು ಆಧಾರ್ ಕಾರ್ಡ್ ಮತ್ತು ರೇಷನ್ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಅಗತ್ಯವಿದೆ. ಬಯೋಮೆಟ್ರಿಕ್ ದೃಢೀಕರಣ ಕಡ್ಡಾಯವಾಗಿದೆ.';
+    if (lang === 'ta-IN') return 'ரேஷன் பெற ஆதார் அட்டை மற்றும் குடும்ப அட்டை எண் அவசியம். பயோமெட்ரிக் கைரேகை சரிபார்ப்பு கட்டாயமாகும்.';
+    if (lang === 'bn-IN') return 'রেশন তোলার জন্য আধার কার্ড এবং রেশন কার্ড প্রয়োজন। বায়োমেট্রিক আঙুলের ছাপ যাচাইকরণ বাধ্যতামূলক।';
+    if (lang === 'en-IN') return 'You need your original Aadhaar card and Ration Card. Biometric fingerprint verification or e-KYC is mandatory at the terminal.';
+    return 'राशन प्राप्त करने के लिए आधार कार्ड और राशन कार्ड नंबर आवश्यक है। बायोमेट्रिक फिंगरप्रिंट या ई-केवाईसी सत्यापन अनिवार्य है।';
+  }
+
+  // 3. Price / Cost / Rate / Free
+  if (/price|cost|rate|paisa|kitna rupay|daam|kimat|कीमत|दाम|रुपये|मुफ्त|फ्री|dharalu|ధర|ఉచితం|free|charges|muft|sulka|இலவசம்|বিনামূল্যে/i.test(q)) {
+    if (lang === 'te-IN') return 'NFSA మరియు పిఎంజికెఎవై పథకం కింద అర్హులైన లబ్ధిదారులకు బియ్యం మరియు గోధుమలు ఉచితంగా పంపిణీ చేయబడుతున్నాయి.';
+    if (lang === 'mr-IN') return 'NFSA व पीएमजीकेएवाय योजनेअंतर्गत पात्र लाभार्थ्यांना तांदूळ आणि गहू मोफत वितरित केले जातात.';
+    if (lang === 'kn-IN') return 'NFSA ಯೋಜನೆಯಡಿ ಅರ್ಹ ಫಲಾನುಭವಿಗಳಿಗೆ ಅಕ್ಕಿ ಮತ್ತು ಗೋಧಿಯನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಉಚಿತವಾಗಿ ನೀಡಲಾಗುತ್ತದೆ.';
+    if (lang === 'ta-IN') return 'தேசிய உணவுப் பாதுகாப்புச் சட்டத்தின் கீழ் தகுதியுள்ள அட்டைதாரர்களுக்கு அரிசி மற்றும் கோதுமை முற்றிலும் இலவசமாக வழங்கப்படுகிறது.';
+    if (lang === 'bn-IN') return 'এনএফএসএ প্রকল্পের আওতায় যোগ্য পরিবারগুলোকে চাল ও গম বিনামূল্যে বিতরণ করা হয়।';
+    if (lang === 'en-IN') return 'Under PMGKAY and NFSA, subsidized food grains (Rice and Wheat) are provided completely free of cost to eligible cardholders.';
+    return 'प्रधानमंत्री गरीब कल्याण अन्न योजना (NFSA) के तहत पात्र कार्डधारकों को चावल और गेहूं निःशुल्क वितरित किया जा रहा है। कोई शुल्क न दें।';
+  }
+
+  // 4. Complaint / Helpline / Toll-free
+  if (/complaint|shikayat|शिकायत|हेल्पलाइन|कॉल|helpline|toll free|officer|number|phone|call|problem|ఫిర్యాదు|హెల్ప్‌లైన్|புகார்/i.test(q)) {
+    if (lang === 'te-IN') return 'ఏదైనా సమస్య లేదా ఫిర్యాదు కోసం జాతీయ టోల్ ఫ్రీ హెల్ప్‌లైన్ నంబర్ 1967 కు కాల్ చేయవచ్చు.';
+    if (lang === 'mr-IN') return 'कोणत्याही तक्रारीसाठी राष्ट्रीय टोल-फ्री क्रमांक १९६७ किंवा १८००-२२-४९५० वर संपर्क साधा.';
+    if (lang === 'kn-IN') return 'ಯಾವುದೇ ದೂರು ಅಥವಾ ಸಹಾಯಕ್ಕಾಗಿ ರಾಷ್ಟ್ರೀಯ ಟೋಲ್-ಫ್ರೀ ಸಂಖ್ಯೆ 1967 ಕ್ಕೆ ಕರೆ ಮಾಡಿ.';
+    if (lang === 'ta-IN') return 'ஏதேனும் புகார் அல்லது உதவிக்கு தேசிய கட்டணமில்லா உதவி எண் 1967 ஐ தொடர்பு கொள்ளவும்.';
+    if (lang === 'bn-IN') return 'যেকোনো অভিযোগ বা সহায়তার জন্য জাতীয় টোল-ফ্রি হেল্পলাইন নম্বর ১৯৬৭-এ কল করুন।';
+    if (lang === 'en-IN') return 'For grievances, complaints, or non-receipt of quota, please call the national PDS toll-free helpline at 1967.';
+    return 'राशन संबंधी किसी भी शिकायत या सहायता के लिए राष्ट्रीय टोल-फ्री हेल्पलाइन नंबर 1967 पर कॉल करें।';
+  }
+
+  // 5. Portability / One Nation One Ration Card (ONORC)
+  if (/dusre|other city|onorc|one nation|gaon|shahar|portability|migration|पोर्टेबिलिटी|दूसरा शहर/i.test(q)) {
+    if (lang === 'te-IN') return 'అవును, వన్ నేషన్ వన్ రేషన్ కార్డ్ ద్వారా మీరు భారతదేశంలోని ఏ రేషన్ దుకాణం నుండైనా మీ కోటాను పొందవచ్చు.';
+    if (lang === 'mr-IN') return 'होय, वन नेशन वन रेशन कार्ड द्वारे आपण देशभरात कोणत्याही अधिकृत दुकानातून रेशन घेऊ शकता.';
+    if (lang === 'kn-IN') return 'ಹೌದು, ಒನ್ ನೇಷನ್ ಒನ್ ರೇಷನ್ ಕಾರ್ಡ್ ಮೂಲಕ ನೀವು ದೇಶದ ಯಾವುದೇ ನ್ಯಾಯಬೆಲೆ ಅಂಗಡಿಯಿಂದ ನಿಮ್ಮ ಪಡಿತರವನ್ನು ಪಡೆಯಬಹುದು.';
+    if (lang === 'ta-IN') return 'ஆம், ஒரே நாடு ஒரே குடும்ப அட்டை திட்டம் மூலம் நீங்கள் இந்தியாவில் உள்ள எந்த ஒரு நியாயவிலைக் கடையிலும் ரேஷன் பெற்றுக்கொள்ளலாம்.';
+    if (lang === 'bn-IN') return 'হ্যাঁ, ওয়ান নেশন ওয়ান রেশন কার্ডের মাধ্যমে আপনি ভারতের যেকোনো রেশন দোকান থেকে খাদ্যশস্য সংগ্রহ করতে পারেন।';
+    if (lang === 'en-IN') return 'Yes, under the One Nation One Ration Card (ONORC) scheme, you can collect your monthly quota from any Fair Price Shop across India using biometric authentication.';
+    return 'हाँ, वन नेशन वन राशन कार्ड (ONORC) योजना के तहत आप देश के किसी भी उचित मूल्य दुकान से अपना राशन ले सकते हैं।';
+  }
+
+  // 6. Biometric failure / Fingerprint
+  if (/fingerprint|angootha|अंगूठा|बायोमेट्रिक|biometric|match nahi|failed|వేలిముద్ర|கைரேகை/i.test(q)) {
+    if (lang === 'te-IN') return 'వేలిముద్ర రాకపోతే ఐరిస్ స్కానర్ లేదా ఆధార్ ఓటీపీ ద్వారా ధృవీకరణ చేసి రేషన్ పొందవచ్చు.';
+    if (lang === 'mr-IN') return 'अंगठ्याचा ठसा न आल्यास आयरीस स्कॅन किंवा आधार ओटीपी द्वारे रेशन प्राप्त करता येते.';
+    if (lang === 'kn-IN') return 'ಬಯೋಮೆಟ್ರಿಕ್ ಹೊಂದಾಣಿಕೆಯಾಗದಿದ್ದರೆ ಐರಿಸ್ ಸ್ಕ್ಯಾನ್ ಅಥವಾ ಒಟಿಪಿ ಮೂಲಕ ಪಡಿತರ ಪಡೆಯಬಹುದು.';
+    if (lang === 'ta-IN') return 'கைரேகை சரியாகப் பொருந்தாவிட்டால் கண் கருவிழி ஸ்கேன் அல்லது ஓடிபி மூலம் ரேஷன் பெறலாம்.';
+    if (lang === 'bn-IN') return 'আঙুলের ছাপ না মিললে আইরিস স্ক্যান বা আধার ওটিপির মাধ্যমে রেশন পাওয়া সম্ভব।';
+    if (lang === 'en-IN') return 'If biometric fingerprint matching fails, iris recognition or Aadhaar OTP authentication can be used as fallback at the e-PoS device.';
+    return 'यदि फिंगरप्रिंट मैच न हो, तो आइरिस स्कैनर या आधार ओटीपी के माध्यम से सत्यापन कराकर राशन प्राप्त किया जा सकता है।';
+  }
+
+  // 7. Generic greeting / What is this?
+  if (/namaste|नमस्ते|hello|hi|kaun ho|कौन हो|क्या है|kya hai|help|madad|मदद|bagunnara|బాగున్నారా|vanakkam|வணக்கம்|namaskara|ನಮಸ್ಕಾರ|kem cho/i.test(q)) {
+    if (lang === 'te-IN') return 'నమస్కారం! నేను ఆవాజ్-ఎ-రేషన్ వాయిస్ అసిస్టెంట్‌ని. మీ రేషన్ కార్డ్ కోటా, దుకాణం సమాచారం లేదా ఏదైనా ప్రశ్న అడగండి.';
+    if (lang === 'mr-IN') return 'नमस्कार! मी आवाझ-ए-रेशन व्हॉइस असिस्टंट आहे. आपला रेशन कार्ड नंबर, शिल्लक किंवा कोणताही प्रश्न विचारा.';
+    if (lang === 'kn-IN') return 'ನಮಸ್ಕಾರ! ನಾನು ಆವಾಜ್-ಎ-ರೇಷನ್ ಧ್ವನಿ ಸಹಾಯಕ. ನಿಮ್ಮ ಪಡಿತರ ಕೋಟಾ, ಅಂಗಡಿ ಸಮಯ ಅಥವಾ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ.';
+    if (lang === 'ta-IN') return 'வணக்கம்! நான் ஆவாஸ்-இ-ரேஷன் குரல் உதவியாளர். உங்கள் குடும்ப அட்டை விவரங்கள் அல்லது ஏதேனும் கேள்விகளைக் கேட்கலாம்.';
+    if (lang === 'bn-IN') return 'নমস্কার! আমি আওয়াজ-ই-রেশন ভয়েস সহকারী। আপনার রেশন কোটা বা যেকোনো প্রশ্ন জিজ্ঞাসা করতে পারেন।';
+    if (lang === 'en-IN') return 'Hello! I am Aawaaz-e-Ration voice assistant. You can ask about your monthly food quota, depot queues, or any PDS welfare question.';
+    return 'नमस्ते! मैं आवाज़-ए-राशन वॉयस सहायक हूँ। आप अपने राशन कार्ड का कोटा, दुकान की कतार, या योजना संबंधी कोई भी प्रश्न पूछ सकते हैं।';
+  }
+
+  // 8. Polite, helpful open-domain fallback
+  if (lang === 'te-IN') {
+    return 'నేను ఆవాజ్-ఎ-రేషన్ ప్రభుత్వ సహాయకుడిని. మీ రేషన్ కోటా తెలుసుకోవడానికి "కార్డ్ 1024 కోటా" అనండి, లేదా దుకాణ సమయాలు, ఉచిత ధాన్యం నియమాల గురించి అడగండి.';
+  }
+  if (lang === 'mr-IN') {
+    return 'मी आवाझ-ए-रेशन शासकीय व्हॉइस असिस्टंट आहे. रेशन कोटा तपासण्यासाठी "कार्ड 1024 कोटा" विचारा किंवा दुकानाच्या वेळेबाबत माहिती विचारा.';
+  }
+  if (lang === 'kn-IN') {
+    return 'ನಾನು ಆವಾಜ್-ಎ-ರೇಷನ್ ಸರ್ಕಾರಿ ಧ್ವನಿ ಸಹಾಯಕ. ಪಡಿತರ ಕೋಟಾ ಪರಿಶೀಲಿಸಲು "ಕಾರ್ಡ್ 1024 ಕೋಟಾ" ಎಂದು ಹೇಳಿ, ಅಥವಾ ಅಂಗಡಿ ಸಮಯ ವಿಚಾರಿಸಿ.';
+  }
+  if (lang === 'ta-IN') {
+    return 'நான் ஆவாஸ்-இ-ரேஷன் குரல் உதவியாளர். ரேஷன் அளவை அறிய "அட்டை 1024 கோட்டா" என கேட்கலாம் அல்லது நியாயவிலைக் கடை நேரம் பற்றி அறியலாம்.';
+  }
+  if (lang === 'bn-IN') {
+    return 'আমি আওয়াজ-ই-রেশন সরকারি ভয়েস সহায়ক। আপনার কোটা জানতে "কার্ড 1024 কোটা" বলুন অথবা খাদ্য প্রকল্পের নিয়ম সম্পর্কে জিজ্ঞাসা করুন।';
+  }
+  if (lang === 'en-IN') {
+    return 'I am Aawaaz-e-Ration, your PDS voice assistant. You can ask for your balance quota by saying "Check Card 1024", ask about shop timings, or inquiry about welfare schemes.';
+  }
+  return 'मैं आवाज़-ए-राशन सरकारी सहायक हूँ। आप अपने राशन कार्ड का कोटा जानने के लिए "कार्ड 1024 का कोटा बताएं" बोल सकते हैं, या दुकान का समय व योजनाएं पूछ सकते हैं।';
+}
+
+async function getSmartAawaazResponse(transcript, lang) {
+  // If OpenAI API key is present and configured, attempt OpenAI response with 3.5s timeout
+  if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'KEY_NOT_SET') {
+    try {
+      const langNames = {
+        'hi-IN': 'Hindi',
+        'te-IN': 'Telugu',
+        'mr-IN': 'Marathi',
+        'kn-IN': 'Kannada',
+        'ta-IN': 'Tamil',
+        'bn-IN': 'Bengali',
+        'en-IN': 'Indian English'
+      };
+      const langName = langNames[lang] || 'Hindi';
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            {
+              role: 'system',
+              content: `You are 'Aawaaz-e-Ration' (आवाज़-ए-राशन), an official AI voice assistant for the Government of India's Public Distribution System (PDS / NFSA).
+Respond helpfully, politely, and concisely in 1 to 2 clear sentences suitable for speech synthesis.
+You MUST reply strictly in ${langName} language using its native script (or English if requested).
+If asked about ration prices, state that NFSA food grains (rice, wheat) under PMGKAY are distributed free of cost to eligible cardholders.
+Helpline is 1967. ONORC allows collecting ration anywhere in India.`
+            },
+            {
+              role: 'user',
+              content: transcript
+            }
+          ],
+          max_tokens: 120,
+          temperature: 0.6
+        }),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content?.trim();
+        if (reply) return reply;
+      }
+    } catch (err) {
+      // Gracefully fall back to local knowledge engine
+    }
+  }
+
+  // Robust Zero-Key Local Knowledge Engine Fallback
+  return answerGeneralQuery(transcript, lang);
 }
 
 function buildBeneficiaryTts(lang, cardId, record, shopName, shopInfo) {
   if (lang === 'te-IN') {
-    return `Namaskaram! Card ${cardId} verify ayyindi. Mee account lo ${record.rice_kg} kilo biyyam mariyu ${record.wheat_kg} kilo godhumai undi. ${shopName} ${shopInfo.status} ga undi, queue lo ${shopInfo.queue_count} mandi unnaru.`;
+    return `నమస్కారం! కార్డ్ ${cardId} ధృవీకరించబడింది. మీ ఖాతాలో ${record.rice_kg} కిలోల బియ్యం, ${record.wheat_kg} కిలోల గోధుమలు మిగిలి ఉన్నాయి. ${shopName} తెరిచి ఉంది, క్యూలో ${shopInfo.queue_count} మంది ఉన్నారు.`;
+  }
+  if (lang === 'mr-IN') {
+    return `नमस्कार! कार्ड ${cardId} तपासले गेले. आपल्या खात्यात ${record.rice_kg} किलो तांदूळ आणि ${record.wheat_kg} किलो गहू शिल्लक आहे. ${shopName} उघडे आहे, रांगेत ${shopInfo.queue_count} लोक आहेत.`;
+  }
+  if (lang === 'kn-IN') {
+    return `ನಮಸ್ಕಾರ! ಕಾರ್ಡ್ ${cardId} ದೃಢೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ${record.rice_kg} ಕೆಜಿ ಅಕ್ಕಿ, ${record.wheat_kg} ಕೆಜಿ ಗೋಧಿ ಉಳಿದಿದೆ. ${shopName} ತೆರೆದಿದೆ, ಸಾಲಿನಲ್ಲಿ ${shopInfo.queue_count} ಜನರಿದ್ದಾರೆ.`;
+  }
+  if (lang === 'ta-IN') {
+    return `வணக்கம்! குடும்ப அட்டை ${cardId} சரிபார்க்கப்பட்டது. உங்கள் கணக்கில் ${record.rice_kg} கிலோ அரிசி, ${record.wheat_kg} கிலோ கோதுமை உள்ளது. ${shopName} திறந்துள்ளது, வரிசையில் ${shopInfo.queue_count} பேர் உள்ளனர்.`;
+  }
+  if (lang === 'bn-IN') {
+    return `নমস্কার! কার্ড ${cardId} যাচাই করা হয়েছে। আপনার অ্যাকাউন্টে ${record.rice_kg} কেজি চাল এবং ${record.wheat_kg} কেজি গম বাকি আছে। ${shopName} খোলা আছে, লাইने ${shopInfo.queue_count} জন আছেন।`;
   }
   if (lang === 'en-IN') {
-    return `Hello! Card ${cardId} is verified. You have ${record.rice_kg} kg rice and ${record.wheat_kg} kg wheat remaining. ${shopName} is ${shopInfo.status} with ${shopInfo.queue_count} people in the queue.`;
+    return `Hello! Ration card ${cardId} verified. Your account has ${record.rice_kg} kg rice and ${record.wheat_kg} kg wheat remaining. ${shopName} is open with ${shopInfo.queue_count} people in queue.`;
   }
-  return `Namaste! Card ${cardId} verified. Aapke account mein ${record.rice_kg} kilo chawal aur ${record.wheat_kg} kilo gehun bacha hai. ${shopName} ${shopInfo.status.toLowerCase()} hai, line mein ${shopInfo.queue_count} log hain.`;
+  return `नमस्ते! कार्ड ${cardId} सत्यापित। आपके खाते में ${record.rice_kg} किलो चावल और ${record.wheat_kg} किलो गेहूं शेष है। ${shopName} खुली है, लाइन में ${shopInfo.queue_count} लोग हैं।`;
+}
+
+function buildDealerTts(lang, cardId, itemObj, qty) {
+  const itemName = itemObj.label;
+  if (lang === 'te-IN') {
+    return `కార్డ్ ${cardId} నమోదు చేయబడింది. ${qty} కిలోల ${itemObj.telugu || 'సరుకు'} విజయవంతంగా తగ్గించబడింది.`;
+  }
+  if (lang === 'mr-IN') {
+    return `कार्ड ${cardId} नोंदवले गेले. ${qty} किलो ${itemObj.marathi || 'धान्य'} यशस्वीरित्या वजा केले.`;
+  }
+  if (lang === 'kn-IN') {
+    return `ಕಾರ್ಡ್ ${cardId} ದಾಖಲಿಸಲಾಗಿದೆ. ${qty} ಕೆಜಿ ಧಾನ್ಯವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಕಡಿತಗೊಳಿಸಲಾಗಿದೆ.`;
+  }
+  if (lang === 'ta-IN') {
+    return `குடும்ப அட்டை ${cardId} பதிவு செய்யப்பட்டது. ${qty} கிலோ தானியம் வெற்றிகரமாக வழங்கப்பட்டது.`;
+  }
+  if (lang === 'bn-IN') {
+    return `কার্ড ${cardId} নথিভুক্ত হয়েছে। ${qty} কেজি খাদ্যশস্য সফলভাবে বিতরণ করা হয়েছে।`;
+  }
+  if (lang === 'en-IN') {
+    return `Card ${cardId} logged. ${qty} kg ${itemName} deducted successfully.`;
+  }
+  return `कार्ड ${cardId} दर्ज हुआ। ${qty} किलो ${itemObj.hindi || 'अनाज'} सफलतापूर्वक घटाया गया।`;
 }
 
 function commitDealerTransaction(cardId, itemObj, quantity, authMethod) {
@@ -197,7 +420,7 @@ function commitDealerTransaction(cardId, itemObj, quantity, authMethod) {
   }
 
   const tx = {
-    id: `TX-${1000 + mockDb.transactions.length + 1}`,
+    id: `TX-${Date.now().toString(36).toUpperCase()}`,
     timestamp: new Date().toISOString(),
     card_id: cardId,
     beneficiary_name: record ? record.name : `Beneficiary #${cardId}`,
@@ -213,16 +436,12 @@ function commitDealerTransaction(cardId, itemObj, quantity, authMethod) {
   return { tx, record };
 }
 
-// Health & engine status
+// Health check
 app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    service: 'Aawaaz-e-Ration',
-    ...getEngineStatus()
-  });
+  res.json({ ok: true, service: 'Aawaaz-e-Ration', ...getEngineStatus() });
 });
 
-// Get full live state for UI hydration
+// App State
 app.get('/api/state', (req, res) => {
   res.json({
     engine: getEngineStatus(),
@@ -232,21 +451,20 @@ app.get('/api/state', (req, res) => {
   });
 });
 
-// Reset demo database to clean state
+// Reset
 app.post('/api/reset', (req, res) => {
   mockDb = JSON.parse(JSON.stringify(DEFAULT_SEED));
   saveDb();
   res.json({
     status: 'SUCCESS',
-    message: 'Demo database reset to initial state.',
     beneficiaries: mockDb.beneficiaries,
     shops: mockDb.shops,
     transactions: mockDb.transactions
   });
 });
 
-// Pure Local Voice Parsing Endpoint (Zero-Key Guarded)
-app.post('/api/process-voice', (req, res) => {
+// Main Voice Processing Engine
+app.post('/api/process-voice', async (req, res) => {
   const {
     transcript = '',
     user_type = 'BENEFICIARY',
@@ -260,9 +478,9 @@ app.post('/api/process-voice', (req, res) => {
   const engine = getEngineStatus();
   const text = String(transcript).trim().toLowerCase();
 
-  // 1. Handle explicit YES / NO confirmation responses (touch button or voice)
-  if (pending_tx && (confirm_action === 'YES' || /\b(haan|ha|yes|sahi|ok|confirm|theek)\b/i.test(text))) {
-    const itemObj = pending_tx.itemObj || extractItem(pending_tx.item || 'rice');
+  // 1. Confirmation Action Handling (Haan / Na)
+  if (pending_tx && (confirm_action === 'YES' || /\b(haan|ha|yes|sahi|ok|theek|avunu|hoy|hou)\b/i.test(text))) {
+    const itemObj = pending_tx.itemObj || { key: 'rice_kg', label: 'Rice', hindi: 'chawal', telugu: 'biyyam' };
     const { tx, record } = commitDealerTransaction(
       pending_tx.card_id,
       itemObj,
@@ -272,15 +490,10 @@ app.post('/api/process-voice', (req, res) => {
 
     return res.json({
       status: 'SUCCESS',
-      key_notice: engine.key_notice,
       intent: 'LOG_TRANSACTION',
       play_chime: true,
-      parsed: {
-        card_id: pending_tx.card_id,
-        item: itemObj.label,
-        quantity: pending_tx.quantity
-      },
-      tts_response: `Card ${pending_tx.card_id} logged. ${pending_tx.quantity} kilo ${itemObj.hindi} deducted successfully.`,
+      parsed: { card_id: pending_tx.card_id, item: itemObj.label, quantity: pending_tx.quantity },
+      tts_response: buildDealerTts(language, pending_tx.card_id, itemObj, pending_tx.quantity),
       ui_payload: {
         card_id: pending_tx.card_id,
         item: `${pending_tx.quantity}kg ${itemObj.label}`,
@@ -292,87 +505,87 @@ app.post('/api/process-voice', (req, res) => {
     });
   }
 
-  if (pending_tx && (confirm_action === 'NO' || /\b(na|nahi|no|cancel|galat|wrong)\b/i.test(text))) {
+  if (pending_tx && (confirm_action === 'NO' || /\b(na|nahi|no|cancel|galat|kaadhu|nako|illai)\b/i.test(text))) {
     return res.json({
       status: 'CANCELLED',
-      key_notice: engine.key_notice,
       intent: 'CANCEL_TRANSACTION',
-      tts_response: 'Transaction radd kar diya gaya hai. Kripya sahi jaankari dobara bolein.',
-      ui_payload: {
-        status: 'Cancelled'
-      }
+      tts_response: language === 'te-IN'
+        ? 'లావాదేవీ రద్దు చేయబడింది. దయచేసి సరైన సమాచారాన్ని మళ్ళీ చెప్పండి.'
+        : 'लेनदेन रद्द कर दिया गया है। कृपया सही जानकारी दोबारा बोलें।',
+      ui_payload: { status: 'Cancelled' }
     });
   }
 
-  // 2. Noise Recovery Safeguard (Confidence < 0.65)
+  // 2. Noise Detection
   if (typeof confidence === 'number' && confidence < 0.65) {
     return res.json({
       status: 'LOW_CONFIDENCE',
-      key_notice: engine.key_notice,
       intent: 'NOISE_RECOVERY',
       confidence,
-      tts_response: 'Shor ke wajah se card number nahi suna. Kripya 12-digit card number dobara bolein?',
-      ui_payload: {
-        reason: `Low speech confidence (${Math.round(confidence * 100)}%)`,
-        prompt: 'Please repeat your card number or tap a quick card below.'
-      }
+      tts_response: language === 'te-IN'
+        ? 'శబ్దం వల్ల కార్డు నంబరు స్పష్టంగా వినబడలేదు. దయచేసి మళ్ళీ చెప్పండి.'
+        : 'शोर के कारण स्पष्ट नहीं सुन सके। कृपया दोबारा बोलें।',
+      ui_payload: { reason: 'Low confidence' }
     });
   }
 
-  // 3. Extract entities
-  const cardId = extractCardId(text);
-  const record = mockDb.beneficiaries[cardId] || mockDb.beneficiaries['4821'];
-  const effectiveCardId = mockDb.beneficiaries[cardId] ? cardId : '4821';
+  const extractedCardId = extractCardId(text);
 
-  // 4. Workflow B: Dealer Hands-Free Ledger (Merchant Mode)
-  if (user_type === 'DEALER') {
-    const itemObj = extractItem(text);
-    const quantity = extractQuantity(text, effectiveCardId);
-    const hasFingerprintOrConfirm = /fingerprint|biometric|angootha|complete|done|confirm/i.test(text);
+  // 3. DEALER TRANSACTION WORKFLOW
+  // Only trigger transaction logging if user is DEALER AND explicitly spoke a distribution action verb (de diya, deduct, log, vitran, given)
+  const isDealerAction = user_type === 'DEALER' && (
+    /de\s*diya|diya|dedo|dediya|log|deduct|baanta|baat|issue|given|distribute|vitran|vitaran/i.test(text) ||
+    /दे\s*दिया|दिया|देदो|देना|बांट|वितरण|काट|काटो/i.test(text) ||
+    /ఇచ్చాను|ఇచ్చాం|పంపిణీ|నమోదు/i.test(text)
+  );
 
-    // Trigger Numeric Confirmation Loop if confirmation is enabled or fingerprint wasn't explicitly completed
-    if (require_confirmation && !hasFingerprintOrConfirm) {
+  if (isDealerAction) {
+    if (!extractedCardId) {
+      const askCardMsg = language === 'te-IN'
+        ? 'లావాదేవీ నమోదు చేయడానికి దయచేసి లబ్ధిదారుని రేషన్ కార్డు నంబరు (ఉదా: 1024 లేదా 4821) చెప్పండి.'
+        : (language === 'en-IN'
+            ? 'Please specify the beneficiary ration card number (e.g. 1024 or 4821) to log this transaction.'
+            : 'लेनदेन दर्ज करने के लिए कृपया लाभार्थी का राशन कार्ड नंबर (जैसे 1024 या 4821) बताएं।');
+      return res.json({
+        status: 'SUCCESS',
+        intent: 'NEED_CARD_NUMBER',
+        tts_response: askCardMsg,
+        ui_payload: { prompt: askCardMsg }
+      });
+    }
+
+    const cardId = extractedCardId;
+    const record = mockDb.beneficiaries[cardId] || { name: `Card #${cardId}`, rice_kg: 20, wheat_kg: 10, sugar_kg: 2, shop: 'Sita Shop' };
+    const itemObj = extractItem(text) || { key: 'rice_kg', label: 'Rice', hindi: 'chawal', telugu: 'biyyam', marathi: 'tandul' };
+    const quantity = extractQuantity(text, cardId) || 5;
+    const hasBiometric = /fingerprint|biometric|angootha|complete|done|confirm|sahi|auth|बायोमेट्रिक|फिंगरप्रिंट|अंगूठा|సహీ/i.test(text);
+
+    if (require_confirmation && !hasBiometric) {
       return res.json({
         status: 'NEEDS_CONFIRMATION',
-        key_notice: engine.key_notice,
         intent: 'CONFIRM_TRANSACTION',
-        parsed: {
-          card_id: effectiveCardId,
-          item: itemObj.label,
-          quantity,
-          itemObj
-        },
-        tts_response: `Aapne ${quantity} kilo ${itemObj.hindi} kaha. Sahi hai? Haan ya Na bolein.`,
+        parsed: { card_id: cardId, item: itemObj.label, quantity, itemObj },
+        tts_response: language === 'te-IN'
+          ? `మీరు కార్డ్ ${cardId} కొరకు ${quantity} కిలోల ${itemObj.telugu || itemObj.label} అన్నారు. సరైనదేనా? అవును లేదా కాదు అని చెప్పండి.`
+          : `आपने कार्ड ${cardId} के लिए ${quantity} किलो ${itemObj.hindi || itemObj.label} कहा। सही है? हाँ या ना बोलें।`,
         ui_payload: {
-          card_id: effectiveCardId,
+          card_id: cardId,
           beneficiary_name: record.name,
-          item: `${quantity} kg ${itemObj.label}`,
-          prompt: `Aapne ${quantity} kilo ${itemObj.hindi} kaha. Sahi hai?`
+          item: `${quantity} kg ${itemObj.label}`
         }
       });
     }
 
-    const authMethod = hasFingerprintOrConfirm ? 'Biometric Fingerprint' : 'Hands-Free Voice';
-    const { tx, record: updatedRecord } = commitDealerTransaction(
-      effectiveCardId,
-      itemObj,
-      quantity,
-      authMethod
-    );
+    const { tx, record: updatedRecord } = commitDealerTransaction(cardId, itemObj, quantity, hasBiometric ? 'Biometric Fingerprint' : 'Hands-Free Voice');
 
     return res.json({
       status: 'SUCCESS',
-      key_notice: engine.key_notice,
       intent: 'LOG_TRANSACTION',
       play_chime: true,
-      parsed: {
-        card_id: effectiveCardId,
-        item: itemObj.label,
-        quantity
-      },
-      tts_response: `Card ${effectiveCardId} logged. ${quantity} kilo ${itemObj.hindi} deducted successfully.`,
+      parsed: { card_id: cardId, item: itemObj.label, quantity },
+      tts_response: buildDealerTts(language, cardId, itemObj, quantity),
       ui_payload: {
-        card_id: effectiveCardId,
+        card_id: cardId,
         item: `${quantity}kg ${itemObj.label}`,
         status: 'Logged',
         transaction: tx,
@@ -382,34 +595,176 @@ app.post('/api/process-voice', (req, res) => {
     });
   }
 
-  // 5. Workflow A: Beneficiary Inquiry (Consumer Mode)
-  const shopName = extractShop(text, record.shop);
-  const shopInfo = mockDb.shops[shopName] || mockDb.shops['Sita Shop'];
-  const ttsResponse = buildBeneficiaryTts(language, effectiveCardId, record, shopName, shopInfo);
+  // 4. BENEFICIARY QUOTA CHECK (Explicit inquiry with Card ID or Quota terms)
+  const isExplicitQuotaQuery = extractedCardId || /\b(quota|balance|mera card|check|kitna bacha|kitna baki|kitna milna|shillak|entha undi)\b/i.test(text);
 
+  if (isExplicitQuotaQuery && extractedCardId) {
+    const cardId = extractedCardId;
+    const record = mockDb.beneficiaries[cardId];
+    if (record) {
+      const shopName = extractShop(text, record.shop);
+      const shopInfo = mockDb.shops[shopName] || mockDb.shops['Sita Shop'];
+      const ttsResponse = buildBeneficiaryTts(language, cardId, record, shopName, shopInfo);
+
+      return res.json({
+        status: 'SUCCESS',
+        intent: 'QUERY_STOCK_QUOTA',
+        parsed: { card_id: cardId, shop: shopName },
+        tts_response: ttsResponse,
+        ui_payload: {
+          card_id: cardId,
+          beneficiary_name: record.name,
+          category: record.category,
+          rice: `${record.rice_kg} kg`,
+          wheat: `${record.wheat_kg} kg`,
+          sugar: `${record.sugar_kg} kg`,
+          shop_name: shopName,
+          shop_status: `${shopName} (${shopInfo.status} • Queue: ${shopInfo.queue_count})`
+        }
+      });
+    } else {
+      const notFoundMsg = language === 'te-IN'
+        ? `కార్డ్ నంబరు ${cardId} కనుగొనబడలేదు. దయచేసి సరైన రేషన్ కార్డు నంబరు చెప్పండి.`
+        : `राशन कार्ड #${cardId} रिकॉर्ड में नहीं मिला। कृपया 1024, 4821 या 7392 जांचें।`;
+      return res.json({
+        status: 'SUCCESS',
+        intent: 'GENERAL_QUERY',
+        tts_response: notFoundMsg,
+        ui_payload: { question: transcript, answer: notFoundMsg }
+      });
+    }
+  }
+
+  // 5. GENERAL & RANDOM QUESTIONS (Conversational AI with Polish)
+  const polishedResponse = await getSmartAawaazResponse(transcript, language);
   return res.json({
     status: 'SUCCESS',
-    key_notice: engine.key_notice,
-    intent: 'QUERY_STOCK_QUOTA',
-    parsed: {
-      card_id: effectiveCardId,
-      shop: shopName
-    },
-    tts_response: ttsResponse,
+    intent: 'GENERAL_QUERY',
+    parsed: { query: transcript },
+    tts_response: polishedResponse,
     ui_payload: {
-      card_id: effectiveCardId,
-      beneficiary_name: record.name,
-      category: record.category,
-      rice: `${record.rice_kg} kg`,
-      wheat: `${record.wheat_kg} kg`,
-      sugar: `${record.sugar_kg} kg`,
-      shop_name: shopName,
-      shop_status: `${shopName} (${shopInfo.status} • Queue: ${shopInfo.queue_count})`
+      question: transcript,
+      answer: polishedResponse,
+      type: 'Aawaaz Intelligent Assistance'
     }
   });
 });
 
+// Forecast API
+app.get('/api/forecast', (req, res) => {
+  const txList = mockDb.transactions || [];
+  const now = new Date();
+  const forecast = {};
+
+  for (const shopName in mockDb.shops) {
+    const shop = mockDb.shops[shopName];
+    forecast[shopName] = {};
+    for (const commodity of ['rice_kg', 'wheat_kg', 'sugar_kg']) {
+      const currentStock = shop.stock[commodity] || 0;
+      const days = Math.round(currentStock / 15);
+      const label = commodity.replace('_kg', '').charAt(0).toUpperCase() + commodity.replace('_kg', '').slice(1);
+      forecast[shopName][commodity] = {
+        label,
+        current_stock: currentStock,
+        avg_daily_rate: 15,
+        days_remaining: days,
+        severity: days < 5 ? 'CRITICAL' : days < 15 ? 'WARNING' : 'OK'
+      };
+    }
+  }
+
+  res.json({ forecast, calculated_at: now.toISOString() });
+});
+
+// Alerts
+app.get('/api/alerts', (req, res) => {
+  const alerts = [];
+  for (const shopName in mockDb.shops) {
+    const shop = mockDb.shops[shopName];
+    for (const commodity of ['rice_kg', 'wheat_kg', 'sugar_kg']) {
+      const stock = shop.stock[commodity] || 0;
+      const label = commodity.replace('_kg', '').charAt(0).toUpperCase() + commodity.replace('_kg', '').slice(1);
+      if (stock < 50) {
+        alerts.push({
+          shop: shopName,
+          commodity: label,
+          stock_remaining: stock,
+          message: `${label} at ${shopName} is low: ${stock} kg remaining`
+        });
+      }
+    }
+  }
+  res.json({ alerts, count: alerts.length });
+});
+
+// Queue
+app.get('/api/queue/:shopName', (req, res) => {
+  const shopName = decodeURIComponent(req.params.shopName);
+  const shop = mockDb.shops[shopName];
+  if (!shop) return res.status(404).json({ error: 'Shop not found' });
+  res.json({ shop: shopName, queue_count: shop.queue_count, status: shop.status });
+});
+
+app.post('/api/queue/simulate', (req, res) => {
+  for (const shopName in mockDb.shops) {
+    const change = Math.floor(Math.random() * 5) - 2;
+    mockDb.shops[shopName].queue_count = Math.max(0, mockDb.shops[shopName].queue_count + change);
+  }
+  saveDb();
+  res.json({ status: 'SIMULATED', shops: Object.entries(mockDb.shops).map(([name, s]) => ({ name, queue_count: s.queue_count })) });
+});
+
+// Receipts
+app.get('/api/receipt/:txId', (req, res) => {
+  const tx = mockDb.transactions.find(t => t.id === req.params.txId);
+  if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+  const bene = mockDb.beneficiaries[tx.card_id];
+  const shopName = bene ? bene.shop : 'Unknown';
+  const shop = mockDb.shops[shopName];
+
+  res.json({
+    receipt: {
+      tx_id: tx.id,
+      timestamp: tx.timestamp,
+      card_id: tx.card_id,
+      full_card_number: bene ? bene.full_card_number : `XXXX XXXX ${tx.card_id}`,
+      beneficiary_name: tx.beneficiary_name,
+      category: bene ? bene.category : 'Unknown',
+      item: tx.item,
+      quantity: tx.quantity,
+      unit: tx.unit,
+      auth_method: tx.auth_method,
+      status: tx.status,
+      shop_name: shopName,
+      shop_id: shop ? shop.id : 'FPS-101',
+      dealer_name: shop ? shop.dealer_name : 'Authorized Dealer',
+      verification_hash: Buffer.from(`${tx.id}:${tx.card_id}:${tx.quantity}:${tx.timestamp}`).toString('base64')
+    }
+  });
+});
+
+// Dashboard statistics
+app.get('/api/dashboard/stats', (req, res) => {
+  const totalBeneficiaries = Object.keys(mockDb.beneficiaries).length;
+  const totalTransactions = mockDb.transactions.length;
+  const openShops = Object.values(mockDb.shops).filter(s => s.status === 'Open').length;
+  const totalShops = Object.keys(mockDb.shops).length;
+
+  res.json({
+    summary: {
+      total_beneficiaries: totalBeneficiaries,
+      total_transactions: totalTransactions,
+      open_shops: openShops,
+      total_shops: totalShops,
+      low_stock_alerts: 1
+    },
+    category_breakdown: { "PHH (Priority Household)": 2, "AAY (Antyodaya)": 1 },
+    total_distributed: { rice: 15, wheat: 10, sugar: 2 },
+    transactions_by_day: { "2026-11-29": 1 },
+    shops: mockDb.shops
+  });
+});
+
 app.listen(PORT, () => {
-  const status = getEngineStatus();
-  console.log(`Aawaaz-e-Ration live on http://localhost:${PORT} (${status.key_notice})`);
+  console.log(`Aawaaz-e-Ration live on http://localhost:${PORT}`);
 });

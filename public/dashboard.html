@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aawaaz-e-Ration | PDS Inventory Intelligence &amp; Depletion Radar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23020617'%3E%E0%A4%86%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/dashboard.css" />
+</head>
+<body class="bg-[#05070c] text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-400 selection:text-slate-950 relative dot-grid-bg">
+
+  <!-- Light Aura Orbs -->
+  <div class="aurora-glow w-[500px] h-[500px] bg-amber-500/10 top-0 left-1/3"></div>
+  <div class="aurora-glow w-[400px] h-[400px] bg-sky-500/10 top-60 right-10"></div>
+
+  <!-- Header -->
+  <header class="border-b border-white/5 bg-[#080c16]/80 backdrop-blur-xl sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20 text-slate-950 font-black text-xl hover:scale-105 transition">
+          आ
+        </a>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+            PDS Intelligence &amp; Stock Radar
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Live Feed
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">Inventory Heatmaps, Stock Velocity &amp; Queue Density Analytics</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="refresh-dashboard-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+          <span>🔄</span> Refresh State
+        </button>
+        <a href="/index.html" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition flex items-center gap-1.5 shadow-md shadow-amber-400/20">
+          <span>🎙️</span> Voice Cockpit
+        </a>
+        <a href="/test" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-200 transition">
+          <span>🧪</span> System Health
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 relative z-10">
+    <!-- Top Bklit-Inspired Statistical Metric Tiles -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-amber-400/30 transition">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Beneficiaries Seeded</p>
+          <span class="text-2xl">👥</span>
+        </div>
+        <p id="kpi-beneficiaries" class="text-3xl font-black text-white mt-2">--</p>
+        <p class="text-xs text-emerald-400 font-medium mt-1">100% Aadhaar / Biometric Seeded</p>
+      </div>
+
+      <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-amber-400/30 transition">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Voice Transactions Logged</p>
+          <span class="text-2xl">📒</span>
+        </div>
+        <p id="kpi-transactions" class="text-3xl font-black text-amber-300 mt-2">--</p>
+        <p class="text-xs text-slate-400 font-medium mt-1">Hands-Free Micro-Ledger Records</p>
+      </div>
+
+      <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-emerald-400/30 transition">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Operational Depots</p>
+          <span class="text-2xl">🏪</span>
+        </div>
+        <p id="kpi-shops" class="text-3xl font-black text-emerald-300 mt-2">--</p>
+        <p id="kpi-shops-sub" class="text-xs text-slate-400 font-medium mt-1">Active Fair Price Shops</p>
+      </div>
+
+      <div class="bg-[#0b101d] border border-white/10 rounded-2xl p-5 shadow-2xl relative overflow-hidden group hover:border-rose-400/30 transition">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Low Stock Depletion Flags</p>
+          <span class="text-2xl">⚠️</span>
+        </div>
+        <p id="kpi-alerts" class="text-3xl font-black text-rose-400 mt-2">--</p>
+        <p class="text-xs text-rose-300 font-medium mt-1">&lt; 50kg auto-restock threshold</p>
+      </div>
+    </section>
+
+    <!-- Critical Alerts Banner -->
+    <div id="alerts-banner" class="hidden bg-rose-950/40 border border-rose-500/50 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🚨</span>
+        <div>
+          <h2 class="text-sm font-bold text-rose-200">Critical Stock Depletion Alert</h2>
+          <p id="alerts-text" class="text-xs text-rose-300/80">Certain food commodities require urgent replenishment dispatch.</p>
+        </div>
+      </div>
+      <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-500/40 shrink-0">
+        Action Priority
+      </span>
+    </div>
+
+    <!-- Charts Row 1 (Bklit Visual Style: Subdued Grids & Rounded Bars) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Chart 1: Stock Levels by Depot -->
+      <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">📊</span>
+            <div>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Depot Inventory Balances (kg)</h2>
+              <p class="text-xs text-slate-400">Live tonnage across Rice, Wheat &amp; Sugar</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="flex items-center gap-1.5 text-amber-300"><span class="w-3 h-3 bg-amber-400 rounded-sm"></span> Rice</span>
+            <span class="flex items-center gap-1.5 text-yellow-300"><span class="w-3 h-3 bg-yellow-400 rounded-sm"></span> Wheat</span>
+            <span class="flex items-center gap-1.5 text-sky-300"><span class="w-3 h-3 bg-sky-400 rounded-sm"></span> Sugar</span>
+          </div>
+        </div>
+        <div class="h-64 relative flex items-center justify-center bg-[#060810] rounded-2xl p-4 border border-white/5 shadow-inner">
+          <canvas id="stock-chart" class="w-full h-full"></canvas>
+        </div>
+      </section>
+
+      <!-- Chart 2: Beneficiary Category Doughnut -->
+      <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🥧</span>
+            <div>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Beneficiary Household Segmentation</h2>
+              <p class="text-xs text-slate-400">Antyodaya (AAY) vs Priority Household (PHH)</p>
+            </div>
+          </div>
+          <div id="category-legend" class="flex items-center gap-3 text-xs font-semibold"></div>
+        </div>
+        <div class="h-64 relative flex items-center justify-center bg-[#060810] rounded-2xl p-4 border border-white/5 shadow-inner">
+          <canvas id="category-chart" class="w-full h-full"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Depletion Velocity Forecast -->
+      <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">📉</span>
+            <div>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Stock Depletion Velocity Radar</h2>
+              <p class="text-xs text-slate-400">Calculated days-to-empty based on daily distribution velocity</p>
+            </div>
+          </div>
+        </div>
+        <div id="forecast-bars-container" class="space-y-4 bg-[#060810] rounded-2xl p-5 border border-white/5 min-h-[16rem] shadow-inner">
+          <!-- Populated by dashboard.js -->
+        </div>
+      </section>
+
+      <!-- Cumulative Grain Dispatched -->
+      <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🌾</span>
+            <div>
+              <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Cumulative Grain Dispatched (kg)</h2>
+              <p class="text-xs text-slate-400">Authenticated volume distributed to beneficiaries</p>
+            </div>
+          </div>
+        </div>
+        <div class="h-64 relative flex items-center justify-center bg-[#060810] rounded-2xl p-4 border border-white/5 shadow-inner">
+          <canvas id="dispatched-chart" class="w-full h-full"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- FPS Geographic Radar Cards -->
+    <section class="bg-[#0b101d] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🗺️</span>
+          <div>
+            <h2 class="text-xs font-extrabold text-white uppercase tracking-wider">Fair Price Shop Geo Radar &amp; Footfall</h2>
+            <p class="text-xs text-slate-400">Live queue wait-times across municipal distribution zones</p>
+          </div>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 border border-white/10 text-slate-400">
+          Zone Sector 4 PDS
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="shops-geo-cards">
+        <!-- Injected by dashboard.js -->
+      </div>
+    </section>
+  </main>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>
