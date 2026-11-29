@@ -122,6 +122,7 @@
     if (el.micStatusLabel && !state.isListening) {
       el.micStatusLabel.textContent = t('tapToSpeak');
     }
+    if (el.micBtn) el.micBtn.setAttribute('aria-label', t('tapToSpeak'));
     if (!state.lastTtsText) {
       state.lastTtsText = t('initialGreeting');
       if (el.ttsOutput) el.ttsOutput.textContent = state.lastTtsText;
@@ -294,7 +295,7 @@
   }
 
   // ═══════════════════════════════════════════════════
-  // 6. STT LISTENING CONTROLLER (Continuous + Tap-to-Send + Auto-Debounce)
+  // 6. STT LISTENING CONTROLLER (Review transcript before sending)
   // ═══════════════════════════════════════════════════
   let activeRecognition = null;
 
@@ -316,21 +317,22 @@
     state.silenceTimer = null;
     state.shouldKeepListening = false;
 
-    if (activeRecognition) {
-      try { activeRecognition.stop(); } catch (e) {}
-      activeRecognition = null;
+    const recognition = activeRecognition;
+    activeRecognition = null;
+    if (recognition) {
+      try { recognition.stop(); } catch (e) {}
     }
 
     cleanupListeningUI();
 
-    // Collect query from speechBuffer OR transcriptInput value
     const query = (state.speechBuffer || (el.transcriptInput ? el.transcriptInput.value : '')).trim();
     state.speechBuffer = '';
 
     if (query) {
+      if (el.transcriptInput) el.transcriptInput.value = query;
       processVoiceCommand(query, state.speechConfidence || 0.95);
     } else {
-      if (el.micStatusLabel) el.micStatusLabel.textContent = 'No words captured. Try again or type below.';
+      if (el.micStatusLabel) el.micStatusLabel.textContent = t('tapToSpeak');
     }
   }
 
@@ -342,7 +344,7 @@
         el.micBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
       }
       if (el.micStatusLabel) {
-        el.micStatusLabel.textContent = '⏹️ Listening... Tap Mic to Send';
+        el.micStatusLabel.textContent = '⏹️ ' + t('listening');
         el.micStatusLabel.classList.add('text-rose-600', 'dark:text-rose-400');
         el.micStatusLabel.classList.remove('text-amber-600');
       }
@@ -365,7 +367,7 @@
       }
 
       state.speechConfidence = bestConf;
-      const combined = (finalStr + interimStr).trim();
+      const combined = [finalStr.trim(), interimStr.trim()].filter(Boolean).join(' ').trim();
       state.speechBuffer = combined;
 
       // Update input field immediately so user sees their words live
@@ -373,34 +375,36 @@
         el.transcriptInput.value = combined;
       }
 
-      // Auto-send debounce: if user pauses for 2.8 seconds after speaking, send automatically
+      if (el.micStatusLabel) {
+        el.micStatusLabel.textContent = '⏹️ ' + (combined || t('listening'));
+      }
+
+      // Auto-send debounce: when user finishes speaking (2.2s silence), auto-send
       clearTimeout(state.silenceTimer);
-      if (combined.length > 2) {
+      if (combined.length > 1) {
         state.silenceTimer = setTimeout(() => {
           if (state.isListening && state.speechBuffer.trim()) {
-            console.log('Auto-sending after silence debounce...');
             stopAndProcessVoice();
           }
-        }, 2800);
+        }, 2200);
       }
     };
 
     recognition.onerror = (e) => {
       console.warn('Speech recognition warning:', e.error);
-      if (e.error === 'no-speech') {
-        if (el.micStatusLabel && !state.speechBuffer.trim()) el.micStatusLabel.textContent = 'No words captured. Try again or type below.';
-        return;
-      }
-      if (e.error === 'not-allowed') {
+      if (e.error === 'no-speech') return; // Natural pause, don't break
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         state.shouldKeepListening = false;
         cleanupListeningUI();
-        if (el.micStatusLabel) el.micStatusLabel.textContent = 'Microphone access is blocked. Use text input instead.';
+        if (el.micStatusLabel) el.micStatusLabel.textContent = t('micPermissionDenied');
+        alert('Microphone permission blocked in browser. Click the site settings/camera icon in your address bar to allow microphone access.');
       } else if (e.error === 'audio-capture') {
         state.shouldKeepListening = false;
         cleanupListeningUI();
-        if (el.micStatusLabel) el.micStatusLabel.textContent = 'No microphone found. Use text input instead.';
-      } else if (el.micStatusLabel) {
-        el.micStatusLabel.textContent = 'Could not hear clearly. Try again or type below.';
+        if (el.micStatusLabel) el.micStatusLabel.textContent = t('micNotFound');
+      } else {
+        state.shouldKeepListening = false;
+        cleanupListeningUI();
       }
     };
 
@@ -442,7 +446,7 @@
   }
 
   function toggleVoiceRecognition() {
-    // If currently listening, tapping the button immediately STOPS and SENDS
+    // If currently listening, tapping the button immediately stops and sends the query
     if (state.isListening) {
       stopAndProcessVoice();
       return;
@@ -450,7 +454,8 @@
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert('Microphone speech input is supported in Google Chrome, Edge, and Android. For typing, use the input box.');
+      if (el.micStatusLabel) el.micStatusLabel.textContent = t('micUnsupported');
+      alert('Microphone input is supported on Chrome, Edge, and Android browsers. For typing, use the input box.');
       return;
     }
 
@@ -472,6 +477,9 @@
       recognition.start();
     } catch (e) {
       console.warn('Recognition start exception:', e);
+      state.shouldKeepListening = false;
+      cleanupListeningUI();
+      if (el.micStatusLabel) el.micStatusLabel.textContent = t('micStartError');
     }
   }
 
@@ -489,7 +497,7 @@
 
     state.isProcessing = true;
     if (el.micStatusLabel) {
-      el.micStatusLabel.textContent = '⏳ Processing answer...';
+      el.micStatusLabel.textContent = `⏳ ${t('processing')}`;
       el.micStatusLabel.classList.add('text-amber-600');
     }
 
@@ -546,6 +554,7 @@
         if (data.play_chime) playDoubleChime();
         if (data.ui_payload && data.ui_payload.transaction) {
           state.flashTxId = data.ui_payload.transaction.id;
+          updateBeneficiaryCards(data.ui_payload);
         }
         await refreshState();
         setTimeout(() => { state.flashTxId = null; }, 2500);
@@ -557,10 +566,10 @@
       }
     } catch (err) {
       console.error('Command processing error:', err);
-      if (el.micStatusLabel) el.micStatusLabel.textContent = 'Could not reach the sample service. Check your connection and try again.';
+      if (el.micStatusLabel) el.micStatusLabel.textContent = t('connectionError');
     } finally {
       state.isProcessing = false;
-      if (el.micStatusLabel && !state.isListening) {
+    if (el.micStatusLabel && !state.isListening && !state.isProcessing && !state.speechBuffer.trim() && !el.transcriptInput?.value.trim()) {
         el.micStatusLabel.textContent = t('tapToSpeak');
         el.micStatusLabel.classList.remove('text-amber-600', 'text-rose-600');
       }
@@ -825,14 +834,20 @@
   if (el.themeToggleBtn) el.themeToggleBtn.addEventListener('click', toggleTheme);
 
   if (el.langSelect) {
+    if (!window.I18N_TRANSLATIONS?.[state.language]) state.language = 'hi-IN';
     el.langSelect.value = state.language;
     el.langSelect.addEventListener('change', (e) => {
       state.language = e.target.value;
       localStorage.setItem('pds_lang', state.language);
+      state.lastTtsText = '';
       updateDomLanguage();
+      if (el.micStatusLabel) el.micStatusLabel.textContent = t('tapToSpeak');
+      if (el.transcriptInput) el.transcriptInput.setAttribute('lang', state.language);
       speakTts(t('initialGreeting'));
     });
   }
+
+  if (el.transcriptInput) el.transcriptInput.setAttribute('lang', state.language);
 
   if (el.modeBeneficiaryBtn) el.modeBeneficiaryBtn.addEventListener('click', () => setMode('BENEFICIARY'));
   if (el.modeDealerBtn) el.modeDealerBtn.addEventListener('click', () => setMode('DEALER'));
@@ -844,7 +859,10 @@
     el.manualForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const val = el.transcriptInput.value.trim();
-      if (val) processVoiceCommand(val, 0.98);
+      if (val) {
+        state.speechBuffer = '';
+        processVoiceCommand(val, 0.98);
+      }
     });
   }
 

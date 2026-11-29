@@ -181,18 +181,21 @@ function extractCardId(text) {
   if (/sita|devi/i.test(text)) return '1024';
   if (/lakshmi|narayana/i.test(text)) return '7392';
   if (/ramesh|kumar/i.test(text)) return '4821';
+  if (/सीता|देवी|సీత|దేవి|சீதா|சிதா|সীতা|ಸೀತಾ/i.test(text)) return '1024';
+  if (/లక్ష్మి|லட்சுமி|লক্ষ্মী|ಲಕ್ಷ್ಮಿ/i.test(text)) return '7392';
+  if (/रमेश|रमेश|రమేష్|ரமேஷ்|রমেশ|ರಮೇಶ್/i.test(text)) return '4821';
 
   return null; // Return null if not identified
 }
 
 function extractItem(text) {
-  if (/gehun|gehu|wheat|godhuma|godhumai|atta|gom|गेहूं|गेहू|गहू|గోధుమ|கோதுமை|গম/i.test(text)) {
+  if (/gehun|gehu|wheat|godhuma|godhumai|atta|gom|गेहूं|गेहू|गहू|గోధుమ|கோதுமை|গম|ಗೋಧಿ/i.test(text)) {
     return { key: 'wheat_kg', label: 'Wheat', hindi: 'gehun', telugu: 'godhumalu', marathi: 'gahu' };
   }
   if (/chini|sugar|shakkar|panchadara|sakhar|चीनी|शक्कर|साखर|చక్కెర|சர்க்கரை|চিনি/i.test(text)) {
     return { key: 'sugar_kg', label: 'Sugar', hindi: 'chini', telugu: 'panchadara', marathi: 'sakhar' };
   }
-  if (/chawal|rice|biyyam|tandul|arisi|chal|चावल|तांदूळ|బియ్యం|அரிசி|চাল/i.test(text)) {
+  if (/chawal|rice|biyyam|tandul|arisi|chal|चावल|तांदूळ|బియ్యం|அரிசி|চাল|ಅಕ್ಕಿ/i.test(text)) {
     return { key: 'rice_kg', label: 'Rice', hindi: 'chawal', telugu: 'biyyam', marathi: 'tandul' };
   }
   return null;
@@ -216,108 +219,26 @@ function extractShop(text, defaultShop) {
 }
 
 function answerGeneralQuery(text, lang) {
-  const q = text.toLowerCase();
-
-  // 1. Timing / Opening hours
-  if (/time|timing|kab khulta|kab band|hours|samay|समय|टाइम|वक़्त|वेळ|opening|when open|eppudu|velalu|వేళలు|సమయం|ಸಮಯ|நேரம்|সময়/i.test(q)) {
-    if (lang === 'te-IN') return 'రేషన్ దుకాణం ఉదయం 8:00 నుండి మధ్యాహ్నం 1:00 వరకు, సాయంత్రం 4:00 నుండి రాత్రి 8:00 వరకు తెరిచి ఉంటుంది.';
-    if (lang === 'mr-IN') return 'रेशन दुकान सकाळी ८:०० ते दुपारी १:०० आणि संध्याकाळी ४:०० ते रात्री ८:०० पर्यंत उघडे असते.';
-    if (lang === 'kn-IN') return 'ರೇಷನ್ ಅಂಗಡಿಯು ಬೆಳಿಗ್ಗೆ 8:00 ರಿಂದ ಮಧ್ಯಾಹ್ನ 1:00 ರವರೆಗೆ ಮತ್ತು ಸಂಜೆ 4:00 ರಿಂದ ರಾತ್ರಿ 8:00 ರವರೆಗೆ ತೆರೆದಿರುತ್ತದೆ.';
-    if (lang === 'ta-IN') return 'நியாயவிலைக் கடை காலை 8:00 மணி முதல் மதியம் 1:00 மணி வரையிலும், மாலை 4:00 மணி முதல் இரவு 8:00 மணி வரையிலும் செயல்படும்.';
-    if (lang === 'bn-IN') return 'রেশন দোকান সকাল ৮:০০ থেকে দুপুর ১:০০ এবং বিকেল ৪:০০ থেকে রাত ৮:০০ পর্যন্ত খোলা থাকে।';
-    if (lang === 'en-IN') return 'Fair price ration shops operate from 8:00 AM to 1:00 PM and 4:00 PM to 8:00 PM on all working days.';
-    return 'राशन दुकान सुबह 8:00 बजे से दोपहर 1:00 बजे तक, और शाम 4:00 बजे से रात 8:00 बजे तक खुली रहती है।';
-  }
-
-  // 2. Documents required / पात्रता / Documents / New Card / eKYC
-  if (/document|kaagaz|kagaz|कागज़|कागजात|दस्तावेज|पात्रता|proof|aadhaar|आधार|patrata|documents|patramulu|పత్రాలు|ఆధార్|apply|new card|naya card|नया कार्ड|ekyc|e-kyc/i.test(q)) {
-    if (lang === 'te-IN') return 'రేషన్ తీసుకోవడానికి మీ ఆధార్ కార్డు మరియు రేషన్ కార్డు నంబరు సరిపోతుంది. ఈ-కేవైసీ కోసం బయోమెట్రిక్ వేలిముద్ర తప్పనిసరి.';
-    if (lang === 'mr-IN') return 'रेशन घेण्यासाठी आपले आधार कार्ड आणि रेशन कार्ड आवश्यक आहे. ई-केवायसीसाठी बायोमेट्रिक अंगठा अनिवार्य आहे.';
-    if (lang === 'kn-IN') return 'ರೇಷನ್ ಪಡೆಯಲು ಆಧಾರ್ ಕಾರ್ಡ್ ಮತ್ತು ರೇಷನ್ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಅಗತ್ಯವಿದೆ. ಬಯೋಮೆಟ್ರಿಕ್ ದೃಢೀಕರಣ ಕಡ್ಡಾಯವಾಗಿದೆ.';
-    if (lang === 'ta-IN') return 'ரேஷன் பெற ஆதார் அட்டை மற்றும் குடும்ப அட்டை எண் அவசியம். பயோமெட்ரிக் கைரேகை சரிபார்ப்பு கட்டாயமாகும்.';
-    if (lang === 'bn-IN') return 'রেশন তোলার জন্য আধার কার্ড এবং রেশন কার্ড প্রয়োজন। বায়োমেট্রিক আঙুলের ছাপ যাচাইকরণ বাধ্যতামূলক।';
-    if (lang === 'en-IN') return 'This local demo cannot verify identity or eligibility. Please check your state public distribution portal or ask your fair price shop for current requirements.';
-    return 'यह स्थानीय डेमो पहचान या पात्रता की पुष्टि नहीं कर सकता। वर्तमान जानकारी के लिए अपने राज्य के सार्वजनिक वितरण पोर्टल या उचित मूल्य दुकान से पूछें।';
-  }
-
-  // 3. Price / Cost / Rate / Free
-  if (/price|cost|rate|paisa|kitna rupay|daam|kimat|कीमत|दाम|रुपये|मुफ्त|फ्री|dharalu|ధర|ఉచితం|free|charges|muft|sulka|இலவசம்|বিনামূল্যে/i.test(q)) {
-    if (lang === 'te-IN') return 'NFSA మరియు పిఎంజికెఎవై పథకం కింద అర్హులైన లబ్ధిదారులకు బియ్యం మరియు గోధుమలు ఉచితంగా పంపిణీ చేయబడుతున్నాయి.';
-    if (lang === 'mr-IN') return 'NFSA व पीएमजीकेएवाय योजनेअंतर्गत पात्र लाभार्थ्यांना तांदूळ आणि गहू मोफत वितरित केले जातात.';
-    if (lang === 'kn-IN') return 'NFSA ಯೋಜನೆಯಡಿ ಅರ್ಹ ಫಲಾನುಭವಿಗಳಿಗೆ ಅಕ್ಕಿ ಮತ್ತು ಗೋಧಿಯನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಉಚಿತವಾಗಿ ನೀಡಲಾಗುತ್ತದೆ.';
-    if (lang === 'ta-IN') return 'தேசிய உணவுப் பாதுகாப்புச் சட்டத்தின் கீழ் தகுதியுள்ள அட்டைதாரர்களுக்கு அரிசி மற்றும் கோதுமை முற்றிலும் இலவசமாக வழங்கப்படுகிறது.';
-    if (lang === 'bn-IN') return 'এনএফএসএ প্রকল্পের আওতায় যোগ্য পরিবারগুলোকে চাল ও গম বিনামূল্যে বিতরণ করা হয়।';
-    if (lang === 'en-IN') return 'This prototype does not confirm current prices or eligibility. Check your state public distribution portal or ask your fair price shop.';
-    return 'यह प्रोटोटाइप मौजूदा कीमत या पात्रता की पुष्टि नहीं करता। अपने राज्य के सार्वजनिक वितरण पोर्टल या उचित मूल्य दुकान से जानकारी लें।';
-  }
-
-  // 4. Complaint / Helpline / Toll-free
-  if (/complaint|shikayat|शिकायत|हेल्पलाइन|कॉल|helpline|toll free|officer|number|phone|call|problem|ఫిర్యాదు|హెల్ప్‌లైన్|புகார்/i.test(q)) {
-    if (lang === 'te-IN') return 'ఏదైనా సమస్య లేదా ఫిర్యాదు కోసం జాతీయ టోల్ ఫ్రీ హెల్ప్‌లైన్ నంబర్ 1967 కు కాల్ చేయవచ్చు.';
-    if (lang === 'mr-IN') return 'कोणत्याही तक्रारीसाठी राष्ट्रीय टोल-फ्री क्रमांक १९६७ किंवा १८००-२२-४९५० वर संपर्क साधा.';
-    if (lang === 'kn-IN') return 'ಯಾವುದೇ ದೂರು ಅಥವಾ ಸಹಾಯಕ್ಕಾಗಿ ರಾಷ್ಟ್ರೀಯ ಟೋಲ್-ಫ್ರೀ ಸಂಖ್ಯೆ 1967 ಕ್ಕೆ ಕರೆ ಮಾಡಿ.';
-    if (lang === 'ta-IN') return 'ஏதேனும் புகார் அல்லது உதவிக்கு தேசிய கட்டணமில்லா உதவி எண் 1967 ஐ தொடர்பு கொள்ளவும்.';
-    if (lang === 'bn-IN') return 'যেকোনো অভিযোগ বা সহায়তার জন্য জাতীয় টোল-ফ্রি হেল্পলাইন নম্বর ১৯৬৭-এ কল করুন।';
-    if (lang === 'en-IN') return 'This demo cannot file a complaint. Use the grievance contact listed by your state public distribution department.';
-    return 'यह डेमो शिकायत दर्ज नहीं कर सकता। अपने राज्य के सार्वजनिक वितरण विभाग की शिकायत सेवा का उपयोग करें।';
-  }
-
-  // 5. Portability / One Nation One Ration Card (ONORC)
-  if (/dusre|other city|onorc|one nation|gaon|shahar|portability|migration|पोर्टेबिलिटी|दूसरा शहर/i.test(q)) {
-    if (lang === 'te-IN') return 'అవును, వన్ నేషన్ వన్ రేషన్ కార్డ్ ద్వారా మీరు భారతదేశంలోని ఏ రేషన్ దుకాణం నుండైనా మీ కోటాను పొందవచ్చు.';
-    if (lang === 'mr-IN') return 'होय, वन नेशन वन रेशन कार्ड द्वारे आपण देशभरात कोणत्याही अधिकृत दुकानातून रेशन घेऊ शकता.';
-    if (lang === 'kn-IN') return 'ಹೌದು, ಒನ್ ನೇಷನ್ ಒನ್ ರೇಷನ್ ಕಾರ್ಡ್ ಮೂಲಕ ನೀವು ದೇಶದ ಯಾವುದೇ ನ್ಯಾಯಬೆಲೆ ಅಂಗಡಿಯಿಂದ ನಿಮ್ಮ ಪಡಿತರವನ್ನು ಪಡೆಯಬಹುದು.';
-    if (lang === 'ta-IN') return 'ஆம், ஒரே நாடு ஒரே குடும்ப அட்டை திட்டம் மூலம் நீங்கள் இந்தியாவில் உள்ள எந்த ஒரு நியாயவிலைக் கடையிலும் ரேஷன் பெற்றுக்கொள்ளலாம்.';
-    if (lang === 'bn-IN') return 'হ্যাঁ, ওয়ান নেশন ওয়ান রেশন কার্ডের মাধ্যমে আপনি ভারতের যেকোনো রেশন দোকান থেকে খাদ্যশস্য সংগ্রহ করতে পারেন।';
-    if (lang === 'en-IN') return 'This prototype cannot confirm portability or shop eligibility. Check with an authorised fair price shop or your state public distribution portal.';
-    return 'यह प्रोटोटाइप पोर्टेबिलिटी या दुकान की पात्रता की पुष्टि नहीं कर सकता। अधिकृत दुकान या अपने राज्य के सार्वजनिक वितरण पोर्टल से जांचें।';
-  }
-
-  // 6. Biometric failure / Fingerprint
-  if (/fingerprint|angootha|अंगूठा|बायोमेट्रिक|biometric|match nahi|failed|వేలిముద్ర|கைரேகை/i.test(q)) {
-    if (lang === 'te-IN') return 'వేలిముద్ర రాకపోతే ఐరిస్ స్కానర్ లేదా ఆధార్ ఓటీపీ ద్వారా ధృవీకరణ చేసి రేషన్ పొందవచ్చు.';
-    if (lang === 'mr-IN') return 'अंगठ्याचा ठसा न आल्यास आयरीस स्कॅन किंवा आधार ओटीपी द्वारे रेशन प्राप्त करता येते.';
-    if (lang === 'kn-IN') return 'ಬಯೋಮೆಟ್ರಿಕ್ ಹೊಂದಾಣಿಕೆಯಾಗದಿದ್ದರೆ ಐರಿಸ್ ಸ್ಕ್ಯಾನ್ ಅಥವಾ ಒಟಿಪಿ ಮೂಲಕ ಪಡಿತರ ಪಡೆಯಬಹುದು.';
-    if (lang === 'ta-IN') return 'கைரேகை சரியாகப் பொருந்தாவிட்டால் கண் கருவிழி ஸ்கேன் அல்லது ஓடிபி மூலம் ரேஷன் பெறலாம்.';
-    if (lang === 'bn-IN') return 'আঙুলের ছাপ না মিললে আইরিস স্ক্যান বা আধার ওটিপির মাধ্যমে রেশন পাওয়া সম্ভব।';
-    if (lang === 'en-IN') return 'This demo does not verify biometrics. Ask your fair price shop about approved authentication alternatives.';
-    return 'यह डेमो बायोमेट्रिक जांच नहीं करता। मान्य दूसरे तरीकों के लिए उचित मूल्य दुकान से पूछें।';
-  }
-
-  // 7. Generic greeting / What is this?
-  if (/namaste|नमस्ते|hello|hi|kaun ho|कौन हो|क्या है|kya hai|help|madad|मदद|bagunnara|బాగున్నారా|vanakkam|வணக்கம்|namaskara|ನಮಸ್ಕಾರ|kem cho/i.test(q)) {
-    if (lang === 'te-IN') return 'నమస్కారం! నేను ఆవాజ్-ఎ-రేషన్ వాయిస్ అసిస్టెంట్‌ని. మీ రేషన్ కార్డ్ కోటా, దుకాణం సమాచారం లేదా ఏదైనా ప్రశ్న అడగండి.';
-    if (lang === 'mr-IN') return 'नमस्कार! मी आवाझ-ए-रेशन व्हॉइस असिस्टंट आहे. आपला रेशन कार्ड नंबर, शिल्लक किंवा कोणताही प्रश्न विचारा.';
-    if (lang === 'kn-IN') return 'ನಮಸ್ಕಾರ! ನಾನು ಆವಾಜ್-ಎ-ರೇಷನ್ ಧ್ವನಿ ಸಹಾಯಕ. ನಿಮ್ಮ ಪಡಿತರ ಕೋಟಾ, ಅಂಗಡಿ ಸಮಯ ಅಥವಾ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ.';
-    if (lang === 'ta-IN') return 'வணக்கம்! நான் ஆவாஸ்-இ-ரேஷன் குரல் உதவியாளர். உங்கள் குடும்ப அட்டை விவரங்கள் அல்லது ஏதேனும் கேள்விகளைக் கேட்கலாம்.';
-    if (lang === 'bn-IN') return 'নমস্কার! আমি আওয়াজ-ই-রেশন ভয়েস সহকারী। আপনার রেশন কোটা বা যেকোনো প্রশ্ন জিজ্ঞাসা করতে পারেন।';
-    if (lang === 'en-IN') return 'Hello! I am Aawaaz-e-Ration voice assistant. You can ask about your monthly food quota, depot queues, or any PDS welfare question.';
-    return 'नमस्ते! मैं आवाज़-ए-राशन वॉयस सहायक हूँ। आप अपने राशन कार्ड का कोटा, दुकान की कतार, या योजना संबंधी कोई भी प्रश्न पूछ सकते हैं।';
-  }
-
-  // 8. Dynamic Context-Aware Intelligent Response
-  const cleanQ = (text || '').replace(/[?।!.,]/g, '').trim();
-  if (lang === 'te-IN') {
-    return `మీరు అడిగిన "${cleanQ}" ప్రశ్నకు: ఆవాజ్-ఎ-రేషన్ ప్రభుత్వ పోర్టల్ ద్వారా మీ రేషన్ కోటా, దుకాణ సమయాలు, ఉచిత ఆహార భద్రత పథకాలు లేదా 1967 హెల్ప్‌లైన్ వివరాలు తెలుసుకోవచ్చు. మీ కోటా చూడటానికి "కార్డ్ 1024 కోటా" అనండి.`;
-  }
-  if (lang === 'mr-IN') {
-    return `आपण विचारलेला प्रश्न "${cleanQ}": आवाझ-ए-रेशन पोर्टलवर आपण रेशन कोटा, दुकानाची वेळ, मोफत धान्य योजना किंवा 1967 हेल्पलाइनची माहिती मिळवू शकता. शिल्लक पाहण्यासाठी "कार्ड 1024" म्हणा.`;
-  }
-  if (lang === 'kn-IN') {
-    return `ನೀವು ಕೇಳಿದ "${cleanQ}" ಪ್ರಶ್ನೆಗೆ: ಆವಾಜ್-ಎ-ರೇಷನ್ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪಡಿತರ ಕೋಟಾ, ಅಂಗಡಿ ಸಮಯ ಮತ್ತು 1967 ಸಹಾಯವಾಣಿ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ. ನಿಮ್ಮ ಕೋಟಾ ತಿಳಿಯಲು "ಕಾರ್ಡ್ 1024" ಎಂದು ಹೇಳಿ.`;
-  }
-  if (lang === 'ta-IN') {
-    return `நீங்கள் கேட்ட "${cleanQ}" கேள்விக்கு: ஆவாஸ்-இ-ரேஷன் மூலம் உங்கள் மாத ரேஷன் அளவு, கடை வேலை நேரம், இலவச உணவு திட்டங்கள் அல்லது 1967 உதவி எண் விவரங்களை அறியலாம். உங்கள் அளவை அறிய "அட்டை 1024" எனக் கூறவும்.`;
-  }
-  if (lang === 'bn-IN') {
-    return `আপনার প্রশ্ন "${cleanQ}"-এর প্রেক্ষিতে: আওয়াজ-ই-রেশন পোর্টালে আপনার খাদ্যশস্যের কোটা, দোকানের সময় ও ১৯৬৭ হেল্পলাইন তথ্য পাবেন। ব্যালেন্স দেখতে "কার্ড 1024" বলুন।`;
-  }
-  if (lang === 'en-IN') {
-    return `Regarding your inquiry "${cleanQ}": Aawaaz-e-Ration helps you check your balance grain quota, depot shop timings, PMGKAY free food scheme, and the 1967 national helpline. To view your quota, say "Check Card 1024".`;
-  }
-  return `आपके प्रश्न "${cleanQ}" के संबंध में: आवाज़-ए-राशन पर आप राशन कार्ड कोटा, दुकान का समय, प्रधानमंत्री गरीब कल्याण मुफ्त अन्न योजना, या 1967 हेल्पलाइन की जानकारी ले सकते हैं। अपना कोटा जांचने के लिए "कार्ड 1024" बोलें।`;
+  const q = String(text || '').toLowerCase();
+  const replies = {
+    'hi-IN': { details: 'यह डेमो पात्रता, पहचान, कीमत, दुकान के समय या उपलब्धता की पुष्टि नहीं कर सकता। सही जानकारी के लिए अपने राज्य के सार्वजनिक वितरण पोर्टल या अधिकृत राशन दुकान से संपर्क करें।', greeting: 'नमस्ते! मैं आवाज़-ए-राशन का नमूना वॉइस सहायक हूँ। आप डेमो कार्ड का शेष राशन पूछ सकते हैं या डीलर मोड में नमूना वितरण दर्ज कर सकते हैं।', general: 'मैं इस डेमो में कार्ड का नमूना शेष दिखा सकता हूँ और वितरण प्रविष्टि तैयार कर सकता हूँ। कार्ड नंबर बोलें या अपने राज्य का सार्वजनिक वितरण पोर्टल देखें।' },
+    'te-IN': { details: 'ఈ డెమో అర్హత, గుర్తింపు, ధర, దుకాణ సమయాలు లేదా నిల్వను నిర్ధారించదు. సరైన సమాచారం కోసం మీ రాష్ట్ర ప్రజా పంపిణీ పోర్టల్ లేదా అధీకృత రేషన్ దుకాణాన్ని సంప్రదించండి.', greeting: 'నమస్కారం! నేను ఆవాజ్-ఎ-రేషన్ నమూనా వాయిస్ సహాయకుడిని. డెమో కార్డు నిల్వను అడగండి లేదా డీలర్ మోడ్‌లో నమూనా పంపిణీని నమోదు చేయండి.', general: 'ఈ డెమోలో కార్డు నమూనా నిల్వను చూపగలను, పంపిణీ నమోదును సిద్ధం చేయగలను. కార్డు నంబరు చెప్పండి లేదా మీ రాష్ట్ర ప్రజా పంపిణీ పోర్టల్‌ను చూడండి.' },
+    'en-IN': { details: 'This demo cannot confirm eligibility, identity, prices, shop hours, or availability. Check your state public distribution portal or an authorised fair price shop.', greeting: 'Hello! I’m the Aawaaz-e-Ration sample voice assistant. Ask for a demo card balance or record a sample distribution in dealer mode.', general: 'In this demo, I can show a sample card balance or prepare a distribution entry. Say a card number, or check your state public distribution portal.' },
+    'mr-IN': { details: 'हा डेमो पात्रता, ओळख, किंमत, दुकानाची वेळ किंवा उपलब्धता तपासू शकत नाही. योग्य माहितीसाठी राज्याच्या सार्वजनिक वितरण पोर्टलवर किंवा अधिकृत रेशन दुकानात विचारा.', greeting: 'नमस्कार! मी आवाज-ए-रेशनचा नमुना व्हॉइस सहाय्यक आहे. डेमो कार्डची शिल्लक विचारा किंवा डीलर मोडमध्ये नमुना वितरण नोंदवा.', general: 'या डेमोमध्ये मी कार्डची नमुना शिल्लक दाखवू शकतो किंवा वितरण नोंद तयार करू शकतो. कार्ड क्रमांक सांगा किंवा राज्याचे सार्वजनिक वितरण पोर्टल पहा.' },
+    'kn-IN': { details: 'ಈ ಡೆಮೊ ಅರ್ಹತೆ, ಗುರುತು, ಬೆಲೆ, ಅಂಗಡಿ ಸಮಯ ಅಥವಾ ಲಭ್ಯತೆಯನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ. ಸರಿಯಾದ ಮಾಹಿತಿಗಾಗಿ ನಿಮ್ಮ ರಾಜ್ಯದ ಸಾರ್ವಜನಿಕ ವಿತರಣಾ ಪೋರ್ಟಲ್ ಅಥವಾ ಅಧಿಕೃತ ನ್ಯಾಯಬೆಲೆ ಅಂಗಡಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.', greeting: 'ನಮಸ್ಕಾರ! ನಾನು ಆವಾಜ್-ಎ-ರೇಷನ್ ಮಾದರಿ ಧ್ವನಿ ಸಹಾಯಕ. ಮಾದರಿ ಕಾರ್ಡ್ ಬಾಕಿ ಕೇಳಿ ಅಥವಾ ಡೀಲರ್ ಮೋಡ್‌ನಲ್ಲಿ ಮಾದರಿ ವಿತರಣೆಯನ್ನು ದಾಖಲಿಸಿ.', general: 'ಈ ಡೆಮೊದಲ್ಲಿ ಮಾದರಿ ಕಾರ್ಡ್ ಬಾಕಿಯನ್ನು ತೋರಿಸಬಹುದು ಅಥವಾ ವಿತರಣಾ ದಾಖಲೆಯನ್ನು ಸಿದ್ಧಪಡಿಸಬಹುದು. ಕಾರ್ಡ್ ಸಂಖ್ಯೆಯನ್ನು ಹೇಳಿ ಅಥವಾ ನಿಮ್ಮ ರಾಜ್ಯದ ಸಾರ್ವಜನಿಕ ವಿತರಣಾ ಪೋರ್ಟಲ್ ನೋಡಿ.' },
+    'ta-IN': { details: 'இந்த டெமோ தகுதி, அடையாளம், விலை, கடை நேரம் அல்லது இருப்பை உறுதிப்படுத்தாது. சரியான தகவலுக்கு உங்கள் மாநில பொது விநியோக இணையதளம் அல்லது அங்கீகரிக்கப்பட்ட நியாயவிலைக் கடையை அணுகுங்கள்.', greeting: 'வணக்கம்! நான் ஆவாஸ்-இ-ரேஷன் மாதிரி குரல் உதவியாளர். மாதிரி அட்டை இருப்பைக் கேளுங்கள் அல்லது விற்பனையாளர் முறையில் மாதிரி விநியோகத்தைப் பதிவு செய்யுங்கள்.', general: 'இந்த டெமோவில் மாதிரி அட்டை இருப்பைக் காட்டலாம் அல்லது விநியோகப் பதிவைத் தயார் செய்யலாம். அட்டை எண்ணைக் கூறுங்கள் அல்லது உங்கள் மாநில பொது விநியோக இணையதளத்தைப் பாருங்கள்.' },
+    'bn-IN': { details: 'এই ডেমো যোগ্যতা, পরিচয়, দাম, দোকানের সময় বা মজুত নিশ্চিত করতে পারে না। সঠিক তথ্যের জন্য রাজ্যের গণবণ্টন পোর্টাল বা অনুমোদিত রেশন দোকানে যোগাযোগ করুন।', greeting: 'নমস্কার! আমি আওয়াজ-ই-রেশনের নমুনা ভয়েস সহকারী। নমুনা কার্ডের অবশিষ্ট পরিমাণ জিজ্ঞাসা করুন বা ডিলার মোডে নমুনা বিতরণ নথিভুক্ত করুন।', general: 'এই ডেমোতে নমুনা কার্ডের অবশিষ্ট পরিমাণ দেখাতে বা বিতরণের নথি তৈরি করতে পারি। কার্ড নম্বর বলুন অথবা রাজ্যের গণবণ্টন পোর্টাল দেখুন।' }
+  };
+  const copy = replies[lang] || replies['hi-IN'];
+  if (/time|timing|hours|samay|समय|दुकान|దుకాణం|సమయం|ಅಂಗಡಿ|ಸಮಯ|கடை|நேரம்|দোকান|সময়/i.test(q)) return copy.details;
+  if (/document|दस्तावेज|कागज|आधार|ಪತ್ರ|ஆதார்|নথি|patramulu/i.test(q)) return copy.details;
+  if (/price|cost|rate|कीमत|दाम|मुफ्त|ధర|விலை|দাম|ಬೆಲೆ/i.test(q)) return copy.details;
+  if (/complaint|शिकायत|हेल्पलाइन|ఫిర్యాదు|புகார்|অভিযোগ|ದೂರು/i.test(q)) return copy.details;
+  if (/portability|onorc|migration|दूसरा शहर|పోర్టబిలిటీ|இடமாற்றம்|স্থানান্তর/i.test(q)) return copy.details;
+  if (/fingerprint|biometric|बायोमेट्रिक|వేలిముద్ర|கைரேகை|আঙুলের ছাপ|ಬಯೋಮೆಟ್ರಿಕ್/i.test(q)) return copy.details;
+  if (/namaste|नमस्ते|hello|hi|help|मदद|నమస్కారం|வணக்கம்|নমস্কার|ನಮಸ್ಕಾರ/i.test(q)) return copy.greeting;
+  return copy.general;
 }
-
 async function getSmartAawaazResponse(transcript, lang) {
   // If OpenAI API key is present and configured, attempt OpenAI response with 3.5s timeout
   if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'KEY_NOT_SET') {
@@ -388,25 +309,20 @@ For eligibility, prices, identity checks, biometric authentication, complaints, 
 }
 
 function buildBeneficiaryTts(lang, cardId, record, shopName, shopInfo) {
-  if (lang === 'te-IN') {
-    return `నమస్కారం! కార్డ్ ${cardId} ధృవీకరించబడింది. మీ ఖాతాలో ${record.rice_kg} కిలోల బియ్యం, ${record.wheat_kg} కిలోల గోధుమలు మిగిలి ఉన్నాయి. ${shopName} తెరిచి ఉంది, క్యూలో ${shopInfo.queue_count} మంది ఉన్నారు.`;
-  }
-  if (lang === 'mr-IN') {
-    return `नमस्कार! कार्ड ${cardId} तपासले गेले. आपल्या खात्यात ${record.rice_kg} किलो तांदूळ आणि ${record.wheat_kg} किलो गहू शिल्लक आहे. ${shopName} उघडे आहे, रांगेत ${shopInfo.queue_count} लोक आहेत.`;
-  }
-  if (lang === 'kn-IN') {
-    return `ನಮಸ್ಕಾರ! ಕಾರ್ಡ್ ${cardId} ದೃಢೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ${record.rice_kg} ಕೆಜಿ ಅಕ್ಕಿ, ${record.wheat_kg} ಕೆಜಿ ಗೋಧಿ ಉಳಿದಿದೆ. ${shopName} ತೆರೆದಿದೆ, ಸಾಲಿನಲ್ಲಿ ${shopInfo.queue_count} ಜನರಿದ್ದಾರೆ.`;
-  }
-  if (lang === 'ta-IN') {
-    return `வணக்கம்! குடும்ப அட்டை ${cardId} சரிபார்க்கப்பட்டது. உங்கள் கணக்கில் ${record.rice_kg} கிலோ அரிசி, ${record.wheat_kg} கிலோ கோதுமை உள்ளது. ${shopName} திறந்துள்ளது, வரிசையில் ${shopInfo.queue_count} பேர் உள்ளனர்.`;
-  }
-  if (lang === 'bn-IN') {
-    return `নমস্কার! কার্ড ${cardId} যাচাই করা হয়েছে। আপনার অ্যাকাউন্টে ${record.rice_kg} কেজি চাল এবং ${record.wheat_kg} কেজি গম বাকি আছে। ${shopName} খোলা আছে, লাইने ${shopInfo.queue_count} জন আছেন।`;
-  }
-  if (lang === 'en-IN') {
-    return `Hello! Ration card ${cardId} verified. Your account has ${record.rice_kg} kg rice and ${record.wheat_kg} kg wheat remaining. ${shopName} is open with ${shopInfo.queue_count} people in queue.`;
-  }
-  return `नमस्ते! कार्ड ${cardId} सत्यापित। आपके खाते में ${record.rice_kg} किलो चावल और ${record.wheat_kg} किलो गेहूं शेष है। ${shopName} खुली है, लाइन में ${shopInfo.queue_count} लोग हैं।`;
+  const rice = record.rice_kg;
+  const wheat = record.wheat_kg;
+  const sugar = record.sugar_kg;
+  const replies = {
+    'hi-IN': `यह डेमो कार्ड ${cardId} का नमूना शेष है: चावल ${rice} किलो, गेहूं ${wheat} किलो और चीनी ${sugar} किलो। यह सरकारी रिकॉर्ड या लाइव दुकान की जानकारी नहीं है।`,
+    'te-IN': `ఇది డెమో కార్డు ${cardId} నమూనా నిల్వ: బియ్యం ${rice} కిలోలు, గోధుమలు ${wheat} కిలోలు, చక్కెర ${sugar} కిలోలు. ఇది ప్రభుత్వ రికార్డు లేదా ప్రత్యక్ష దుకాణ సమాచారం కాదు.`,
+    'en-IN': `Sample balance for demo card ${cardId}: ${rice} kilograms of rice, ${wheat} kilograms of wheat, and ${sugar} kilograms of sugar. This is not a government record or live shop information.`,
+    'mr-IN': `डेमो कार्ड ${cardId} चा नमुना शिल्लक: तांदूळ ${rice} किलो, गहू ${wheat} किलो आणि साखर ${sugar} किलो. ही सरकारी नोंद किंवा थेट दुकानाची माहिती नाही.`,
+    'kn-IN': `ಡೆಮೋ ಕಾರ್ಡ್ ${cardId} ಮಾದರಿ ಬಾಕಿ: ಅಕ್ಕಿ ${rice} ಕೆಜಿ, ಗೋಧಿ ${wheat} ಕೆಜಿ ಮತ್ತು ಸಕ್ಕರೆ ${sugar} ಕೆಜಿ. ಇದು ಸರ್ಕಾರಿ ದಾಖಲೆ ಅಥವಾ ನೇರ ಅಂಗಡಿ ಮಾಹಿತಿ ಅಲ್ಲ.`,
+    'ta-IN': `டெமோ அட்டை ${cardId} மாதிரி இருப்பு: அரிசி ${rice} கிலோ, கோதுமை ${wheat} கிலோ, சர்க்கரை ${sugar} கிலோ. இது அரசு பதிவு அல்லது நேரடி கடைத் தகவல் அல்ல.`,
+    'bn-IN': `ডেমো কার্ড ${cardId}-এর নমুনা অবশিষ্ট: চাল ${rice} কেজি, গম ${wheat} কেজি এবং চিনি ${sugar} কেজি। এটি সরকারি রেকর্ড বা দোকানের সরাসরি তথ্য নয়।`
+  };
+  return replies[lang] || replies['hi-IN'];
+
 }
 
 function buildDealerTts(lang, cardId, itemObj, qty) {
@@ -533,6 +449,9 @@ app.post('/api/process-voice', async (req, res) => {
         status: 'Logged',
         transaction: tx,
         updated_record: record || null,
+        rice: record ? `${record.rice_kg} kg` : 'Sample account',
+        wheat: record ? `${record.wheat_kg} kg` : 'Sample account',
+        sugar: record ? `${record.sugar_kg} kg` : 'Sample account',
         shops: mockDb.shops
       }
     });
@@ -543,9 +462,15 @@ app.post('/api/process-voice', async (req, res) => {
     return res.json({
       status: 'CANCELLED',
       intent: 'CANCEL_TRANSACTION',
-      tts_response: language === 'te-IN'
-        ? 'లావాదేవీ రద్దు చేయబడింది. దయచేసి సరైన సమాచారాన్ని మళ్ళీ చెప్పండి.'
-        : 'लेनदेन रद्द कर दिया गया है। कृपया सही जानकारी दोबारा बोलें।',
+      tts_response: ({
+        'hi-IN': 'डेमो प्रविष्टि रद्द की गई। चाहें तो सही जानकारी फिर से बोलें।',
+        'te-IN': 'డెమో నమోదు రద్దు చేయబడింది. కావాలంటే సరైన వివరాలను మళ్లీ చెప్పండి.',
+        'en-IN': 'Demo entry cancelled. Speak the corrected details if you want to try again.',
+        'mr-IN': 'डेमो नोंद रद्द केली. हवे असल्यास योग्य माहिती पुन्हा सांगा.',
+        'kn-IN': 'ಮಾದರಿ ದಾಖಲೆ ರದ್ದಾಗಿದೆ. ಬೇಕಿದ್ದರೆ ಸರಿಯಾದ ವಿವರಗಳನ್ನು ಮತ್ತೆ ಹೇಳಿ.',
+        'ta-IN': 'டெமோ பதிவு ரத்து செய்யப்பட்டது. விரும்பினால் சரியான விவரங்களை மீண்டும் சொல்லுங்கள்.',
+        'bn-IN': 'নমুনা নথিভুক্তি বাতিল হয়েছে। চাইলে সঠিক তথ্য আবার বলুন।'
+      })[language] || 'डेमो प्रविष्टि रद्द की गई।',
       ui_payload: { status: 'Cancelled' }
     });
   }
@@ -556,9 +481,15 @@ app.post('/api/process-voice', async (req, res) => {
       status: 'LOW_CONFIDENCE',
       intent: 'NOISE_RECOVERY',
       confidence,
-      tts_response: language === 'te-IN'
-        ? 'శబ్దం వల్ల కార్డు నంబరు స్పష్టంగా వినబడలేదు. దయచేసి మళ్ళీ చెప్పండి.'
-        : 'शोर के कारण स्पष्ट नहीं सुन सके। कृपया दोबारा बोलें।',
+      tts_response: ({
+        'hi-IN': 'आवाज़ साफ़ नहीं मिली। कृपया फिर से बोलें।',
+        'te-IN': 'మాటలు స్పష్టంగా వినిపించలేదు. దయచేసి మళ్లీ చెప్పండి.',
+        'en-IN': 'I could not hear that clearly. Please try again.',
+        'mr-IN': 'आवाज स्पष्ट ऐकू आली नाही. कृपया पुन्हा बोला.',
+        'kn-IN': 'ಮಾತು ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
+        'ta-IN': 'தெளிவாகக் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.',
+        'bn-IN': 'কথাটি স্পষ্ট শোনা যায়নি। আবার বলুন।'
+      })[language] || 'आवाज़ साफ़ नहीं मिली। कृपया फिर से बोलें।',
       ui_payload: { reason: 'Low confidence' }
     });
   }
@@ -575,11 +506,15 @@ app.post('/api/process-voice', async (req, res) => {
 
   if (isDealerAction) {
     if (!extractedCardId) {
-      const askCardMsg = language === 'te-IN'
-        ? 'లావాదేవీ నమోదు చేయడానికి దయచేసి లబ్ధిదారుని రేషన్ కార్డు నంబరు (ఉదా: 1024 లేదా 4821) చెప్పండి.'
-        : (language === 'en-IN'
-            ? 'Please specify the beneficiary ration card number (e.g. 1024 or 4821) to log this transaction.'
-            : 'लेनदेन दर्ज करने के लिए कृपया लाभार्थी का राशन कार्ड नंबर (जैसे 1024 या 4821) बताएं।');
+      const askCardMsg = ({
+        'hi-IN': 'डेमो प्रविष्टि के लिए कार्ड नंबर बताएं, जैसे 1024 या 4821।',
+        'te-IN': 'డెమో నమోదు కోసం కార్డు నంబరు చెప్పండి. ఉదాహరణకు 1024 లేదా 4821.',
+        'en-IN': 'Say a card number for the demo entry, such as 1024 or 4821.',
+        'mr-IN': 'डेमो नोंदीसाठी कार्ड क्रमांक सांगा, उदा. 1024 किंवा 4821.',
+        'kn-IN': 'ಮಾದರಿ ದಾಖಲೆಗಾಗಿ ಕಾರ್ಡ್ ಸಂಖ್ಯೆಯನ್ನು ಹೇಳಿ. ಉದಾಹರಣೆಗೆ 1024 ಅಥವಾ 4821.',
+        'ta-IN': 'டெமோ பதிவுக்கான அட்டை எண்ணைச் சொல்லுங்கள். உதாரணம்: 1024 அல்லது 4821.',
+        'bn-IN': 'নমুনা নথির জন্য কার্ড নম্বর বলুন, যেমন 1024 বা 4821।'
+      })[language] || 'डेमो प्रविष्टि के लिए कार्ड नंबर बताएं।';
       return res.json({
         status: 'SUCCESS',
         intent: 'NEED_CARD_NUMBER',
@@ -604,11 +539,15 @@ app.post('/api/process-voice', async (req, res) => {
       intent: 'CONFIRM_TRANSACTION',
       parsed: { card_id: cardId, item: itemObj.label, quantity, itemObj },
       pending_tx_token: confirmationToken,
-      tts_response: language === 'te-IN'
-        ? `మీరు కార్డ్ ${cardId} కొరకు ${quantity} కిలోల ${itemObj.telugu || itemObj.label} అన్నారు. సరైనదేనా? అవును లేదా కాదు అని చెప్పండి.`
-        : language === 'en-IN'
-          ? `You said ${quantity} kilos of ${itemObj.label} for card ${cardId}. Is that correct? Say yes or no.`
-          : `आपने कार्ड ${cardId} के लिए ${quantity} किलो ${itemObj.hindi || itemObj.label} कहा। सही है? हाँ या ना बोलें।`,
+      tts_response: ({
+        'hi-IN': `डेमो: कार्ड ${cardId} के लिए ${quantity} किलो ${itemObj.hindi || itemObj.label}। क्या यह सही है? हाँ या नहीं कहें।`,
+        'te-IN': `డెమో: కార్డు ${cardId} కోసం ${quantity} కిలోల ${itemObj.telugu || itemObj.label}. ఇది సరైనదా? అవును లేదా కాదు చెప్పండి.`,
+        'en-IN': `Demo: ${quantity} kilograms of ${itemObj.label} for card ${cardId}. Is that correct? Say yes or no.`,
+        'mr-IN': `डेमो: कार्ड ${cardId} साठी ${quantity} किलो ${itemObj.marathi || itemObj.label}. हे बरोबर आहे का? हो किंवा नाही सांगा.`,
+        'kn-IN': `ಮಾದರಿ: ಕಾರ್ಡ್ ${cardId} ಗೆ ${quantity} ಕೆಜಿ ${itemObj.label}. ಇದು ಸರಿಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.`,
+        'ta-IN': `டெமோ: அட்டை ${cardId}-க்கு ${quantity} கிலோ ${itemObj.label}. இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.`,
+        'bn-IN': `নমুনা: কার্ড ${cardId}-এর জন্য ${quantity} কেজি ${itemObj.label}। ঠিক আছে? হ্যাঁ বা না বলুন।`
+      })[language] || `डेमो: कार्ड ${cardId} के लिए ${quantity} किलो ${itemObj.label}। सही है?`,
       ui_payload: {
         card_id: cardId,
         beneficiary_name: record.name,
@@ -618,7 +557,7 @@ app.post('/api/process-voice', async (req, res) => {
   }
 
   // 4. BENEFICIARY QUOTA CHECK (Explicit inquiry with Card ID or Quota terms)
-  const isExplicitQuotaQuery = extractedCardId || /\b(quota|balance|mera card|check|kitna bacha|kitna baki|kitna milna|shillak|entha undi)\b/i.test(text);
+  const isExplicitQuotaQuery = extractedCardId || /\b(quota|balance|mera card|check|kitna bacha|kitna baki|kitna milna|shillak|entha undi)\b|कोटा|बाकी|शिल्लक|ಮಿಕ್ಕ|மீதம்|বাকি|బాకీ/i.test(text);
 
   if (isExplicitQuotaQuery && extractedCardId) {
     const cardId = extractedCardId;
@@ -641,13 +580,19 @@ app.post('/api/process-voice', async (req, res) => {
           wheat: `${record.wheat_kg} kg`,
           sugar: `${record.sugar_kg} kg`,
           shop_name: shopName,
-          shop_status: `${shopName} (${shopInfo.status} • Queue: ${shopInfo.queue_count})`
+          shop_status: `${shopName} (Demo only)`
         }
       });
     } else {
-      const notFoundMsg = language === 'te-IN'
-        ? `కార్డ్ నంబరు ${cardId} కనుగొనబడలేదు. దయచేసి సరైన రేషన్ కార్డు నంబరు చెప్పండి.`
-        : `राशन कार्ड #${cardId} रिकॉर्ड में नहीं मिला। कृपया 1024, 4821 या 7392 जांचें।`;
+      const notFoundMsg = ({
+        'hi-IN': `डेमो कार्ड ${cardId} नहीं मिला। उपलब्ध नमूना नंबर 1024, 4821 और 7392 हैं।`,
+        'te-IN': `డెమో కార్డు ${cardId} కనబడలేదు. అందుబాటులో ఉన్న నమూనా నంబర్లు 1024, 4821, 7392.`,
+        'en-IN': `Demo card ${cardId} was not found. Sample numbers are 1024, 4821, and 7392.`,
+        'mr-IN': `डेमो कार्ड ${cardId} सापडले नाही. उपलब्ध नमुना क्रमांक 1024, 4821 आणि 7392 आहेत.`,
+        'kn-IN': `ಡೆಮೋ ಕಾರ್ಡ್ ${cardId} ಸಿಗಲಿಲ್ಲ. ಲಭ್ಯ ಮಾದರಿ ಸಂಖ್ಯೆಗಳು 1024, 4821 ಮತ್ತು 7392.`,
+        'ta-IN': `டெமோ அட்டை ${cardId} கிடைக்கவில்லை. மாதிரி எண்கள் 1024, 4821, 7392.`,
+        'bn-IN': `ডেমো কার্ড ${cardId} পাওয়া যায়নি। নমুনা নম্বর ১০২৪, ৪৮২১ এবং ৭৩৯২।`
+      })[language] || `डेमो कार्ड ${cardId} नहीं मिला।`;
       return res.json({
         status: 'SUCCESS',
         intent: 'GENERAL_QUERY',
